@@ -1,0 +1,9 @@
+# config/run.yaml — Notional system · self-directed practice
+horizon_start: "2026-11-23T00:00:00Z"
+horizon_hours: 24
+satellite_set: real            # real | generated
+algorithm: priority_weighted   # priority_weighted | earliest_start
+seed: 20261123
+mask_deg_override: null        # null = per-station value from stations.yaml
+turnaround_s_override: null
+sample_step_s: 30              # ephemeris sampling for bundle.json
