@@ -3,5 +3,5 @@
 # Mask, turnaround and single antenna are notional.
 stations:
   - {id: POGO, lat_deg: 76.51583, lon_deg: -68.60000,  alt_m: 76.0,  mask_deg: 5.0,  turnaround_s: 180}
-  - {id: BOSS, lat_deg: 42.94235, lon_deg: -71.63610,  alt_m: 0.0,   mask_deg: 10.0, turnaround_s: 180}  # replace alt_m with USGS value
+  - {id: BOSS, lat_deg: 42.94235, lon_deg: -71.63610,  alt_m: 163.6, mask_deg: 10.0, turnaround_s: 180}  # USGS EPQS, 2026-11-22
   - {id: HULA, lat_deg: 21.56139, lon_deg: -158.23922, alt_m: 460.0, mask_deg: 10.0, turnaround_s: 240}

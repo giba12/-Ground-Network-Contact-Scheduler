@@ -4,3 +4,4 @@ __pycache__/
 .pytest_cache/
 data/*.bsp
 node_modules/
+results.xml
