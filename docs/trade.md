@@ -95,9 +95,52 @@ are needed, and **TS-01 stands: PW is the implemented default**.
 
 Limits of this confirmation: one request set (seed 20261123), one satellite set, and the S1 load leaves
 utilization low (POGO 11.5 %), so contention is mostly at BOSS and HULA. The scores are judgments on a 1 to 5
-scale, and the explainability score rests on log length rather than on an operator's reading. The
-`satellite_set: generated` comparison, which the presentation extension needs to test whether the result
-depends on the dataset, has not yet been run.
+scale, and the explainability score rests on log length rather than on an operator's reading. Section 2.1
+repeats the comparison on the generated satellite set to test whether the result depends on the dataset.
+
+### 2.1 Same comparison on the generated satellite set
+
+Measured 2026-11-24. Everything is as above except `satellite_set: generated` (two planes of three, 550 km,
+97.6°, `config/satellites_generated.yaml`). The same 80 requests are used, because `requests.yaml` refers to
+satellites by sorted index. The generated set gives 111 passes (POGO 73, BOSS 22, HULA 16) against 112 for the
+real set.
+
+| Measured | ES S1 | PW S1 | ES S2 | PW S2 | ES S3 | PW S3 |
+|---|---|---|---|---|---|---|
+| Priority-1 fulfilled % | 58.3 (7/12) | **83.3** (10/12) | 50.0 (6/12) | **66.7** (8/12) | 53.8 (7/13) | **84.6** (11/13) |
+| All fulfilled % | 77.5 (62/80) | **78.8** (63/80) | 42.5 (34/80) | **43.8** (35/80) | 76.5 (62/81) | **79.0** (64/81) |
+| Runtime, 24 h (s) | 0.0035 | 0.0038 | 0.0020 | 0.0024 | 0.0005 | 0.0006 |
+| Preemptions | n/a (0) | 0 | n/a (0) | 4 | n/a (0) | 1 |
+
+Comparison with the real set:
+
+1. **The priority-1 result holds.** PW beats ES by 25.0, 16.7 and 30.8 points in S1, S2 and S3. In S1 the
+   priority-1 counts (7/12 and 10/12) are identical to the real set, and so are the requests missed: ES misses
+   R028, R064 and R070 (`ANTENNA_CONFLICT`); PW misses R030 and R058, which no algorithm could serve (R030 has
+   no pass in its window here, and was a too-short pass in the real set). The two planes are deliberately
+   mirrored, so a similar contention pattern at BOSS and HULA is plausible; I did not investigate it further.
+2. **Total fulfilment is not equal on this set.** PW is ahead by 1, 1 and 2 requests (1.3, 1.3 and 2.5
+   points). Finding 2 in section 2 (equal totals) therefore holds on the real set only. The estimates scored
+   both algorithms 4 on this criterion, and a gap of one or two requests in 80 does not call for a revised
+   score. It does mean the criterion is not a tie in general, and it favours PW.
+3. **Preemption recovers requests more often here.** In S3 the anomaly A001 preempted R023 at POGO, and R023
+   was re-placed at BOSS (`re-placed`), so nothing was lost. On the real set the displaced R080 had no
+   alternative and ended `PREEMPTED`. In S2, 4 contacts were preempted and 3 requests ended `PREEMPTED`.
+4. **Runtime** is again milliseconds for both, with PW slightly slower.
+
+Decision-log excerpt, S3, generated set (PW; ES again rejects A001 with `ANTENNA_CONFLICT` at seq 162):
+
+| seq | PW |
+|---|---|
+| 161 | `considered` A001 |
+| 162 | `preempted` R023 at POGO, `PREEMPTED_BY:A001` |
+| 163 | `placed` A001 at POGO |
+| 164 | `re-placed` R023 at BOSS |
+
+**Result.** The trade-study result does not depend on the dataset: priority-weighted is ahead on priority-1
+fulfilment in all six scenario and set combinations and never behind on total fulfilment. No scores are
+revised, and TS-01 stands. The limits above still apply: one request set (seed 20261123), and low utilization
+(POGO 12.8 % on this set).
 
 ## 3. Real satellite set — selection (Start-up guide step 3)
 

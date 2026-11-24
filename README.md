@@ -123,14 +123,12 @@ notes/      hours.csv
 
 ## Status
 
-Done: ConOps, requirements and trade-study drafts; trade-study confirmation (priority-weighted confirmed as
-the default, TS-01); scheduler with outage and anomaly scenarios, decision log
+Done: ConOps, requirements and trade-study drafts; trade-study confirmation on both satellite sets
+(priority-weighted confirmed as the default, TS-01); scheduler with outage and anomaly scenarios, decision log
 and `bundle.json`; tests for SCH-001 to SCH-010; generated RVTM.
 
 Not done yet:
 - The Papyrus BDD and activity diagrams (SVG export).
-- The trade-study confirmation was run on the real satellite set only (`docs/trade.md` section 2); the same
-  comparison on the generated set is not done.
 - The hours log (`notes/hours.csv`).
 - The requirements are drafts awaiting your approval; they are only frozen once approved.
 - The interactive presentation extension (`presentation/`), which is built after Mini A on its own budget.
