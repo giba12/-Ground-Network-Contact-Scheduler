@@ -69,6 +69,12 @@ python tools/make_rvtm.py                   # results.xml -> trace/rvtm.csv
 python -m src.cli all --config config --out out
 ```
 
+To reproduce the trade-study comparison of the two algorithms (both satellite sets, S1–S3):
+
+```bash
+python tools/compare_algorithms.py [--set real|generated|both] [--runs 30] [--json PATH]
+```
+
 CLI commands: `passes` (pass counts and smoke check), `schedule` (S1), `outage` (S1 + S2), `all` (S1–S3,
 plan CSVs, `bundle.json`).
 
@@ -114,7 +120,7 @@ model/      papyrus_spec.md (SysML content to draw; the exported SVGs are not ye
 config/     run.yaml stations.yaml requests.yaml satellites_real.json satellites_generated.yaml
 src/        model.py config.py passes.py scheduler.py report.py cli.py
 tests/      test_SCH_001_*.py … test_SCH_010_*.py, conftest.py, synth.py
-tools/      fetch_ephemeris.py fetch_gp.py freeze_sats.py make_generated_sats.py gen_requests.py make_rvtm.py
+tools/      fetch_ephemeris.py fetch_gp.py freeze_sats.py make_generated_sats.py gen_requests.py make_rvtm.py compare_algorithms.py
 data/       de421.bsp, CelesTrak snapshot, MANIFEST.md
 trace/      rvtm.csv, evidence/
 out/        generated plans and bundle.json

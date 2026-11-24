@@ -51,7 +51,9 @@ criterion, which would otherwise rest on assertion.
 requests generated with seed 20261123, mask and turnaround per `config/stations.yaml`, S2 = POGO out from
 2026-11-23T06:00Z, S3 = priority-1 request A001 (N41599, 300 s) at 12:00Z. Only `algorithm` differs between
 the two columns. Runtime is the median of 30 calls of the scheduler alone, with passes already computed (the
-same basis as SCH-006); it excludes the pass computation, which is identical for both algorithms.
+same basis as SCH-006); it excludes the pass computation, which is identical for both algorithms. Reproduce
+all tables in sections 2 and 2.1 with `python tools/compare_algorithms.py`; only the runtime row varies
+between runs.
 
 | Measured | ES S1 | PW S1 | ES S2 | PW S2 | ES S3 | PW S3 |
 |---|---|---|---|---|---|---|
