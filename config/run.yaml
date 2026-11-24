@@ -7,3 +7,9 @@ seed: 20261123
 mask_deg_override: null        # null = per-station value from stations.yaml
 turnaround_s_override: null
 sample_step_s: 30              # ephemeris sampling for bundle.json
+
+# Scenarios (docs/conops.md). sat_index refers to the satellite set's sat_ids in sorted order.
+scenarios:
+  S2: {outage_station: POGO, outage_t0: "2026-11-23T06:00:00Z"}
+  S3: {anomaly_t: "2026-11-23T12:00:00Z", req_id: A001, sat_index: 0, priority: 1,
+       min_duration_s: 300, window_end: "2026-11-23T14:00:00Z"}
