@@ -1,0 +1,4 @@
+SCH-008: utilization % per station (GAO reference line 70 %)
+S1: {'POGO': 11.5, 'BOSS': 3.3, 'HULA': 1.5}
+S2: {'POGO': 2.1, 'BOSS': 3.4, 'HULA': 2.1}
+S3: {'POGO': 11.4, 'BOSS': 3.3, 'HULA': 1.5}

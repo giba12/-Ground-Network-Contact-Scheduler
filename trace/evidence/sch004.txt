@@ -1,0 +1,1 @@
+SCH-004: 149 contacts across S1-S3 checked against their minimum duration; short-pass requests are tested for PASS_TOO_SHORT (result in results.xml).

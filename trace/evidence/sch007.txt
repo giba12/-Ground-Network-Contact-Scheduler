@@ -1,0 +1,4 @@
+SCH-007: reason-code counts per scenario
+S1: fulfilled=59 unfulfilled=21 {'ANTENNA_CONFLICT': 15, 'NO_PASS_IN_WINDOW': 1, 'PASS_TOO_SHORT': 5}
+S2: fulfilled=31 unfulfilled=49 {'ANTENNA_CONFLICT': 28, 'NO_PASS_IN_WINDOW': 1, 'PASS_TOO_SHORT': 5, 'PREEMPTED': 5, 'STATION_OUTAGE': 10}
+S3: fulfilled=59 unfulfilled=22 {'ANTENNA_CONFLICT': 15, 'NO_PASS_IN_WINDOW': 1, 'PASS_TOO_SHORT': 5, 'PREEMPTED': 1}

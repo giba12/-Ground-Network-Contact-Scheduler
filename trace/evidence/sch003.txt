@@ -1,0 +1,1 @@
+SCH-003: turnaround known-answer cases and S1-S3 plan property are in (see tests/test_SCH_003_005_synthetic.py::test_SCH_003_*; result in results.xml).

@@ -1,0 +1,1 @@
+SCH-005: priority 1 placed over priority 3 with room for one contact; equal priorities resolved by req_id; priority-1 preemption with re-placement or PREEMPTED are tested in (tests/test_SCH_003_005_synthetic.py::test_SCH_005_*; result in results.xml).

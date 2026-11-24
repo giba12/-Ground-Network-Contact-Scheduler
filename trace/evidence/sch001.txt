@@ -1,0 +1,7 @@
+SCH-001 mask filter: passes for N41599 and N47933 at POGO and HULA
+mask_deg,passes,total_pass_seconds
+0,39,23609
+5,31,15633
+10,27,11077
+15,27,8030
+result: every 1 s elevation sample inside every pass >= its mask (see test_SCH_001_no_sample_below_mask)

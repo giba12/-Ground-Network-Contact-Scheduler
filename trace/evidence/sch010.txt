@@ -1,0 +1,1 @@
+SCH-010: header must equal 'satellite,station,start,end,request_id'; times match YYYY-MM-DDTHH:MM:SSZ (tests/test_SCH_010_csv_columns.py).
