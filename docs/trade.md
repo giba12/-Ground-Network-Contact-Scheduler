@@ -47,12 +47,57 @@ excerpt. If the measured results contradict the scores, record the revised score
 a new entry; do not edit the estimates above. The decision log is also the evidence for the explainability
 criterion, which would otherwise rest on assertion.
 
-| Measured (to fill in) | ES | PW |
+**Measured 2026-11-24** with the committed configuration: real satellite set (snapshot 2026-11-22), the 80
+requests generated with seed 20261123, mask and turnaround per `config/stations.yaml`, S2 = POGO out from
+2026-11-23T06:00Z, S3 = priority-1 request A001 (N41599, 300 s) at 12:00Z. Only `algorithm` differs between
+the two columns. Runtime is the median of 30 calls of the scheduler alone, with passes already computed (the
+same basis as SCH-006); it excludes the pass computation, which is identical for both algorithms.
+
+| Measured | ES S1 | PW S1 | ES S2 | PW S2 | ES S3 | PW S3 |
+|---|---|---|---|---|---|---|
+| Priority-1 fulfilled % | 58.3 (7/12) | **83.3** (10/12) | 41.7 (5/12) | **66.7** (8/12) | 53.8 (7/13) | **84.6** (11/13) |
+| All fulfilled % | 73.8 (59/80) | 73.8 (59/80) | 38.8 (31/80) | 38.8 (31/80) | 72.8 (59/81) | 72.8 (59/81) |
+| Runtime, 24 h (s) | 0.0034 | 0.0040 | 0.0015 | 0.0024 | 0.0004 | 0.0006 |
+| Preemptions | n/a (0) | 0 | n/a (0) | 5 | n/a (0) | 1 |
+| Decision-log events | 160 | 160 | 224 | 232 | 162 | 164 |
+
+Findings:
+
+1. **Priority-1 fulfilment** (weight 0.4) strongly favours PW in all three scenarios, by 25 points in S1 and S2
+   and 31 in S3. In S1, PW's two missed priority-1 requests (R030, R058) are `PASS_TOO_SHORT`, so no
+   algorithm could serve them; PW serves every feasible priority-1 request. ES misses three feasible ones
+   (R028, R064, R070, all `ANTENNA_CONFLICT`) because earlier low-priority requests took the slots.
+2. **All requests fulfilled** (weight 0.3) is identical: 59/80, 31/80 and 59/81. PW gains priority-1 contacts
+   without losing total throughput, because the displaced requests are either re-placed or would have been
+   lost to conflicts anyway. This is a small-sample result (one seed, one load) and does not show that the
+   totals are equal in general.
+3. **In S1, PW does not preempt at all** (0 preemptions). Its advantage there comes purely from placing
+   requests in priority order. Preemption matters only in S2 (5) and S3 (1).
+4. **Runtime** (weight 0.1): both are milliseconds, over 2000 times under the 10 s replan limit. PW is
+   1.2 to 1.6 times slower, which is immaterial at this scale.
+5. **Explainability** (weight 0.2) is judged from the log. ES's log for the S3 anomaly is two events and ends
+   in a rejection with no cause beyond the conflict. PW's is four events and names the cause of every move.
+   Both are complete event by event, but PW's chain takes more words, as estimated.
+
+Decision-log excerpt, S3 (A001 arrives at 12:00Z; sequence numbers continue from the S1 log):
+
+| seq | ES | PW |
 |---|---|---|
-| Priority-1 fulfilled % | | |
-| All fulfilled % | | |
-| Runtime, 24 h (s) | | |
-| Preemptions | n/a | |
+| 161 | `considered` A001 | `considered` A001 |
+| 162 | `rejected` A001, `ANTENNA_CONFLICT` | `preempted` R080 at POGO, reason `PREEMPTED_BY:A001` |
+| 163 | | `placed` A001 at POGO, 12:48:01Z |
+| 164 | | `rejected` R080, `PREEMPTED` (no alternative slot) |
+
+**Result of the confirmation.** The measured results do not contradict the estimated scores: priority-1 (ES
+lower, PW higher), all-fulfilled (equal) and runtime (both fast, PW slightly slower) agree with the scores in
+section 1, and the logs support the explainability scores. The estimates stay as written, no revised scores
+are needed, and **TS-01 stands: PW is the implemented default**.
+
+Limits of this confirmation: one request set (seed 20261123), one satellite set, and the S1 load leaves
+utilization low (POGO 11.5 %), so contention is mostly at BOSS and HULA. The scores are judgments on a 1 to 5
+scale, and the explainability score rests on log length rather than on an operator's reading. The
+`satellite_set: generated` comparison, which the presentation extension needs to test whether the result
+depends on the dataset, has not yet been run.
 
 ## 3. Real satellite set — selection (Start-up guide step 3)
 
