@@ -98,6 +98,11 @@ const Presentation = (() => {
     P.active = { draw: null };
     try { sc.mount(stage, P.active); } catch (e) { stage.append(P.h("div", { class: "card error" }, P.h("h3", {}, "This scene failed to draw"), String(e && e.stack || e))); console.error(e); }
     $("scene-title").textContent = `${i + 1}/${P.scenes.length} · ${sc.title}`;
+    const pill = document.querySelector(".pill.mode");
+    pill.textContent = sc.verified === false ? "Not verified · what-if" : "Verified mode";
+    pill.classList.toggle("nv", sc.verified === false);
+    pill.title = sc.verified === false ? "Computed live in the browser by the JavaScript port; not the Python system of record"
+      : "Results are stored outputs of the Python scheduler, not computed in the browser";
     document.querySelectorAll("#scenes button").forEach((b, j) => b.setAttribute("aria-current", j === i ? "true" : "false"));
     $("clockbar").hidden = !sc.clock;
     if (sc.clock) setTime(P.t);
@@ -109,9 +114,10 @@ const Presentation = (() => {
   P.start = async function start() {
     const stage = $("stage");
     try {
-      const [bundle, grid, coast, timing] = await Promise.all([
-        getJSON("data/bundle.json"), getJSON("data/grid.json"), getJSON("data/coastline_110m.geojson"), getJSON("data/timing.json")]);
-      P.data = { bundle, grid, coast, timing };
+      const [bundle, grid, coast, timing, ephGen] = await Promise.all([
+        getJSON("data/bundle.json"), getJSON("data/grid.json"), getJSON("data/coastline_110m.geojson"), getJSON("data/timing.json"),
+        getJSON("data/ephemeris_generated.json")]);
+      P.data = { bundle, grid, coast, timing, ephGen };
       prepare(bundle, grid);
     } catch (e) {
       const file = location.protocol === "file:";
@@ -157,7 +163,7 @@ const Presentation = (() => {
       svg.append(P.sv("text", { x: x(t), y: 12, "text-anchor": "middle", "font-size": 11, class: "muted" }, P.hhmm(t)));
     }
     stations.forEach((sid, i) => {
-      const y0 = top + i * rowH, ta = P.station[sid].turnaround_s;
+      const y0 = top + i * rowH, ta = opts.turnaround && opts.turnaround[sid] !== undefined ? opts.turnaround[sid] : P.station[sid].turnaround_s;
       svg.append(P.sv("text", { x: 6, y: y0 + 34, "font-size": 13, "font-weight": 600 }, sid));
       svg.append(P.sv("line", { x1: L, x2: W - R, y1: y0 + rowH - 2, y2: y0 + rowH - 2, stroke: "var(--line)" }));
       const ps = (opts.passes || []).filter((p) => p.station_id === sid && p.l > opts.w0 && p.a < opts.w1).sort((a, b) => a.a - b.a);

@@ -5,7 +5,7 @@ A failing test still produces the RVTM (with FAIL rows) but stops the run afterw
 The last steps run the verified parameter grid and copy the bundle next to the presentation,
 which reads only presentation/data/.
 """
-import os, shutil, subprocess, sys
+import glob, os, shutil, subprocess, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 rc_tests = None
@@ -16,8 +16,8 @@ steps = [
     ("grid", [sys.executable, "tools/run_grid.py"]),
     ("golden", [sys.executable, "tools/make_golden.py"]),
 ]
-if shutil.which("node"):        # equivalence of the JavaScript port with Python (needs Node 18+)
-    steps.append(("js-port", ["node", "--test", "presentation/test/scheduler.test.js"]))
+if shutil.which("node"):        # JavaScript port, browser passes and what-if runner against Python (needs Node 18+)
+    steps.append(("js-port", ["node", "--test"] + sorted(glob.glob(os.path.join(HERE, "presentation", "test", "*.test.js")))))
 else:
     print("note: node not found; skipping the JavaScript port golden test (install Node 18+ to run it)")
 for name, cmd in steps:

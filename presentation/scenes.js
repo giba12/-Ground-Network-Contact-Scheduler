@@ -42,8 +42,8 @@
       h("div", { class: "card" }, h("h3", {}, "Scenes"),
         h("ol", { style: "margin:0;padding-left:20px" }, P.scenes.slice(1).map((s) => h("li", {}, s.title)))),
       h("div", { class: "card" }, h("h3", {}, "What this page is, and is not"),
-        h("p", {}, "Verified mode: every figure is a stored output of the Python scheduler (bundle.json, grid.json). Nothing here is live."),
-        h("p", { class: "note" }, "Not built yet: the what-if mode (a JavaScript port of the scheduler with continuous parameters and station moves), the polar sky plot, the request-load and station-latitude sensitivity, and the terrain mask."),
+        h("p", {}, "Scenes 1–10 are verified mode: every figure is a stored output of the Python scheduler (bundle.json, grid.json). Scene 11 is the what-if mode: computed live in the browser by a JavaScript port, clearly labelled not verified, and compared with the Python result wherever one exists."),
+        h("p", { class: "note" }, "Not built yet: the polar sky plot and the terrain mask."),
         h("p", { class: "note" }, "Data produced at git commit " + m.git_commit + ". Station coordinates are public reference data for three Satellite Control Network sites (CR-01); elevation mask, turnaround, single antenna and the requests are notional."))));
     host.append(h("p", { class: "note" }, "Priority mapping (GAO priority matrix): 1 = emergency or launch support, 2 = health check, 3 = non-critical. Press → to start."));
     void dist;
@@ -415,7 +415,176 @@
     host.append(h("p", { class: "note" }, "SCH-009 (byte-identical plans) and SCH-010 (CSV columns) are file properties with no scene of their own; their evidence is in trace/evidence/. The scene button shows where each other requirement is visible."));
   }
 
-  const add = (short, title, mount, clock) => P.scenes.push({ short, title, mount: wrapFn(mount), clock: !!clock });
+  // ================================================================================================
+  // 11. What-if (NOT VERIFIED): browser passes + the JavaScript scheduler port
+  // ================================================================================================
+  const WI = { state: null, tracks: {}, elev: new Map() };
+  const fmtH = (s) => `${P.hhmm(P.T0 + s)}Z`;
+  const csvText = (rows) => ["satellite,station,start,end,request_id", ...rows.map((c) => [c.satellite, c.station, c.start, c.end, c.request_id].join(","))].join("\n") + "\n";
+  const satIdsFor = (set) => (set === "real" ? [...P.satIds] : P.data.ephGen.satellites.map((s) => s.sat_id).sort());
+
+  function wiDefaults() {
+    const sc = B().meta.scenarios;
+    return { set: "real", algorithm: "priority_weighted", maskOn: false, mask: 10, taOn: false, ta: 180,
+      outStation: sc.S2.outage_station, outT0: P.iso(sc.S2.outage_t0) - P.T0,
+      anT: P.iso(sc.S3.anomaly_t) - P.T0, anSat: sc.S3.sat_index, anPrio: sc.S3.priority, anDur: sc.S3.min_duration_s,
+      reqMode: "committed", n: 80, seed: 1, p1: 15, p2: 35, usePy: false, view: "S1",
+      stations: P.stations.map((s) => ({ id: s.id, lat: s.lat_deg, lon: s.lon_deg, alt: s.alt_m, mask: s.mask_deg, ta: s.turnaround_s })) };
+  }
+  /** Presets from the URL: ?wi=set:generated,maskOn:1,mask:5,taOn:1,ta:60,algorithm:earliest_start#11 (shareable links). */
+  function wiApplyQuery(st) {
+    const q = new URLSearchParams(location.search).get("wi");
+    if (!q) return;
+    for (const kv of q.split(",")) {
+      const [k, v] = kv.split(":");
+      if (!(k in st) || k === "stations" || v === undefined) continue;
+      if (typeof st[k] === "number") { if (Number.isFinite(Number(v))) st[k] = Number(v); }
+      else if (typeof st[k] === "boolean") st[k] = v === "1" || v === "true";
+      else st[k] = v;
+    }
+  }
+  function tracksFor(set) {
+    if (!WI.tracks[set]) {
+      const eph = set === "real" ? B().ephemeris : Object.fromEntries(P.data.ephGen.satellites.map((s) => [s.sat_id, s.tracks]));
+      WI.tracks[set] = Object.fromEntries(Object.entries(eph).map(([id, s]) => [id, BrowserPasses.buildTrack(s, B().meta.ephemeris_step_s, P.HORIZON)]));
+      for (const s of P.data.ephGen.satellites) { if (!(s.sat_id in P.satIndex)) P.satIndex[s.sat_id] = Number(s.sat_id.slice(-1)) - 1; P.satName[s.sat_id] = s.name; }
+    }
+    return WI.tracks[set];
+  }
+  function committedFor(set) {
+    const real = [...P.satIds], ids = satIdsFor(set);
+    return B().requests.S1.map((r) => ({ req_id: r.req_id, sat_id: ids[real.indexOf(r.sat_id)], priority: r.priority, min_duration_s: r.min_duration_s, window_start: r.ws, window_end: r.we }));
+  }
+  const unchanged = (st, d) => st.stations.every((s, i) => s.lat === d.stations[i].lat && s.lon === d.stations[i].lon && s.alt === d.stations[i].alt);
+
+  function wiCompute(st) {
+    const d = wiDefaults(), ids = satIdsFor(st.set), tracks = tracksFor(st.set);
+    const stations = st.stations.map((s) => ({ id: s.id, lat_deg: s.lat, lon_deg: s.lon, alt_m: s.alt, mask_deg: s.mask, turnaround_s: s.ta }));
+    const requests = st.reqMode === "committed" ? committedFor(st.set)
+      : WhatIf.generateRequests({ n: st.n, seed: st.seed, p1: st.p1 / 100, p2: st.p2 / 100, satIds: ids, start: P.T0 });
+    const canPy = st.set === "real" && !st.maskOn && unchanged(st, d) && st.stations.every((s, i) => s.mask === d.stations[i].mask);
+    const cfg = { algorithm: st.algorithm, maskOverride: st.maskOn ? st.mask : null, turnaroundOverride: st.taOn ? st.ta : null, stations, requests,
+      outage: { station: st.outStation, t0: P.T0 + st.outT0 },
+      anomaly: { t: P.T0 + st.anT, sat_id: ids[st.anSat], priority: st.anPrio, min_duration_s: st.anDur, width_s: 7200 } };
+    if (st.usePy && canPy) cfg.passes = B().passes.map((p) => ({ sat_id: p.sat_id, station_id: p.station_id, aos: p.a, tca: p.t, los: p.l, max_el_deg: p.max_el_deg }));
+    const out = WhatIf.run(cfg, { tracks, start: P.T0, cache: WI.elev, tag: st.set });
+    return Object.assign(out, { cfg, canPy, usedPy: !!cfg.passes });
+  }
+
+  /** What the verified Python run says for the same settings, or a reason there is none. */
+  function wiVerified(st, out) {
+    const d = wiDefaults(), ax = G().axes, scens = ["S1", "S2", "S3"];
+    const same = (a, b) => a.fulfilled === b.fulfilled && a.p1 === b.p1 && a.pre === b.pre && P.stations.every((s) => a.util[s.id] === b.util[s.id]);
+    const reasons = [];
+    if (st.reqMode !== "committed") reasons.push("generated requests");
+    if (!unchanged(st, d)) reasons.push("moved station");
+    if (st.outStation !== d.outStation || st.outT0 !== d.outT0) reasons.push("outage station or time");
+    if (st.anT !== d.anT || st.anSat !== d.anSat || st.anPrio !== d.anPrio || st.anDur !== d.anDur) reasons.push("anomaly request");
+    if (!st.maskOn && !st.stations.every((s, i) => s.mask === d.stations[i].mask)) reasons.push("per-station mask edited");
+    if (!st.taOn && !st.stations.every((s, i) => s.ta === d.stations[i].ta)) reasons.push("per-station turnaround edited");
+    let source = null, get = null;
+    if (!st.maskOn && !st.taOn) { if (st.set !== "real") reasons.push("the generated set has no stored default run"); else { source = "the stored default run (per-station masks and turnarounds)"; get = (sc) => { const m = metricsFor(st.algorithm, sc); return { fulfilled: m.fulfilled, p1: m.p1n, pre: m.pre, util: Object.fromEntries(Object.entries(m.util).map(([k, v]) => [k, Math.round(v * 10) / 10])) }; }; } }
+    else if (st.maskOn && st.taOn) {
+      if (!ax.mask_deg.includes(st.mask) || !ax.turnaround_s.includes(st.ta)) reasons.push(`mask ${st.mask}° and turnaround ${st.ta} s are not both grid values`);
+      else { source = `grid point (${st.set}, mask ${st.mask}°, turnaround ${st.ta} s)`; get = (sc) => { const p = G().points.find((x) => x.algorithm === st.algorithm && x.satellite_set === st.set && x.scenario === sc && x.mask_deg === st.mask && x.turnaround_s === st.ta); return { fulfilled: p.fulfilled, p1: p.priority1_fulfilled, pre: p.preemption_count, util: p.utilization_pct }; }; }
+    } else reasons.push("the verified grid overrides mask and turnaround together");
+    if (reasons.length || !get) return { reasons };
+    const rows = scens.map((sc) => { const v = get(sc), m = out.metrics[sc], b = { fulfilled: m.fulfilled, p1: m.priority1_fulfilled, pre: m.preemption_count, util: m.utilization_pct }; return { sc, v, b, ok: same(v, b) }; });
+    return { source, rows };
+  }
+
+  function whatIfScene(host, act) {
+    if (!WI.state) { WI.state = wiDefaults(); wiApplyQuery(WI.state); }
+    const st = WI.state;
+    host.append(h("div", { class: "nv-banner" }, h("b", {}, "NOT VERIFIED. "),
+      "Everything on this page is computed live in your browser: passes from the stored 30 s SGP4 positions, then the JavaScript scheduler. The Python scheduler and its stored results remain the system of record. Where a verified Python result exists for the same settings it is shown next to the browser result."));
+    host.append(h("p", { class: "sub" }, "Change any setting; every result recomputes. Notional system · self-directed practice: mask, turnaround, antenna count and requests are notional."));
+    const panel = h("div", { class: "card panel" }), results = h("div");
+    host.append(h("div", { class: "wi" }, panel, results));
+
+    let timer = null;
+    const go = () => { clearTimeout(timer); timer = setTimeout(update, 80); };
+    act.destroy = () => clearTimeout(timer);
+    const range = (label, min, max, step, key, fmt, extra, onTouch) => {
+      const out = h("output", {}, fmt(st[key])), inp = h("input", { type: "range", min, max, step, value: st[key], "aria-label": label, oninput: (e) => { st[key] = Number(e.target.value); out.textContent = fmt(st[key]); if (onTouch) onTouch(); go(); }, onchange: (e) => e.target.blur() });
+      return h("div", { class: "row" }, h("label", {}, label), inp, out, extra);
+    };
+    const check = (label, key, onChange) => h("label", { class: "row", style: "gap:6px" }, h("input", { type: "checkbox", checked: st[key], onchange: (e) => { st[key] = e.target.checked; if (onChange) onChange(); go(); e.target.blur(); } }), label);
+
+    const maskCheck = check("override every station's mask", "maskOn"), taCheck = check("override every station's turnaround", "taOn");
+    const touch = (key, box) => () => { st[key] = true; box.querySelector("input").checked = true; };
+    panel.append(
+      h("h3", {}, "Scheduler"),
+      h("div", { class: "row" }, h("label", {}, "Algorithm"), seg(Object.entries(SHORT), st.algorithm, (v) => { st.algorithm = v; go(); })),
+      h("div", { class: "row" }, h("label", {}, "Satellite set"), seg([["real", "real (CelesTrak)"], ["generated", "generated"]], st.set, (v) => { st.set = v; go(); })),
+      h("h3", {}, "Parameters"),
+      range("Mask (all)", 0, 25, 1, "mask", (v) => `${v}°`, null, touch("maskOn", maskCheck)), maskCheck,
+      range("Turnaround", 0, 600, 30, "ta", (v) => `${v} s`, null, touch("taOn", taCheck)), taCheck,
+      h("h3", {}, "Stations (lat°, lon°, mask°, turnaround s)"),
+      ...st.stations.map((s) => h("div", { class: "stn" }, h("b", {}, s.id), ...[["lat", -90, 90, 0.5], ["lon", -180, 180, 0.5], ["mask", 0, 45, 1], ["ta", 0, 900, 30]].map(([k, lo, hi, sp]) =>
+        h("input", { type: "number", min: lo, max: hi, step: sp, value: s[k], "aria-label": `${s.id} ${k}`, onchange: (e) => { const v = Number(e.target.value); if (Number.isFinite(v)) s[k] = Math.max(lo, Math.min(hi, v)); e.target.value = s[k]; go(); } })))),
+      h("h3", {}, "Requests"),
+      h("div", { class: "row" }, h("label", {}, "Source"), seg([["committed", "committed 80"], ["generated", "generate"]], st.reqMode, (v) => { st.reqMode = v; go(); })),
+      range("Count", 10, 200, 10, "n", (v) => String(v), null), range("Seed", 1, 99, 1, "seed", (v) => String(v), null),
+      range("Priority 1", 0, 50, 5, "p1", (v) => `${v} %`, null), range("Priority 2", 0, 60, 5, "p2", (v) => `${v} %`, null),
+      h("p", { class: "note" }, "Generated requests use a browser random generator, so seed 1 here is not the committed seed 20261123."),
+      h("h3", {}, "S2 outage"),
+      h("div", { class: "row" }, h("label", {}, "Station"), sel("", P.stations.map((s) => [s.id, s.id]), st.outStation, (v) => { st.outStation = v; go(); })),
+      range("t₀", 0, 86400, 900, "outT0", fmtH, null),
+      h("h3", {}, "S3 anomaly"),
+      range("Arrives", 0, 82800, 900, "anT", fmtH, null),
+      h("div", { class: "row" }, h("label", {}, "Satellite"), sel("", satIdsFor("real").map((s, i) => [i, `#${i + 1} ${P.satName[s]}`]), st.anSat, (v) => { st.anSat = Number(v); go(); }),
+        sel("", [[1, "priority 1"], [2, "priority 2"], [3, "priority 3"]], st.anPrio, (v) => { st.anPrio = Number(v); go(); })),
+      range("Duration", 120, 420, 60, "anDur", (v) => `${v} s`, null),
+      h("h3", {}, "Passes"),
+      check("use the stored Python passes (default real configuration only)", "usePy"),
+      h("div", { class: "row" }, h("button", { type: "button", class: "btn", onclick: () => { WI.state = null; P.show(P.current); } }, "Reset all settings")));
+
+    function update() {
+      let out;
+      try { out = wiCompute(st); } catch (e) { results.replaceChildren(h("div", { class: "card error" }, h("h3", {}, "The what-if run failed"), String(e && e.stack || e))); console.error(e); return; }
+      const m = out.metrics[st.view], ver = wiVerified(st, out), res = out.results[st.view];
+      const gc = res.contacts.map((c) => ({ satellite: c.sat_id, station: c.station_id, request_id: c.req_id, s: c.start, e: c.end }));
+      const gp = out.passes.map((p) => ({ sat_id: p.sat_id, station_id: p.station_id, a: p.aos, l: p.los, max_el_deg: p.max_el_deg }));
+      const gantt = P.gantt({ w0: P.T0, w1: P.T0 + P.HORIZON, passes: gp, contacts: gc, turnaround: Object.fromEntries(st.stations.map((s) => [s.id, st.taOn ? st.ta : s.ta])), stations: st.stations.map((s) => s.id),
+        extra: (svg, x, y0, sid) => { if (st.view === "S2" && sid === st.outStation) svg.append(sv("rect", { x: x(P.T0 + st.outT0), y: y0 + 2, width: Math.max(0, x(P.T0 + P.HORIZON) - x(P.T0 + st.outT0)), height: 58, fill: "url(#hatch)", opacity: 0.25 })); } });
+      const s1 = out.results.S1, s2 = out.results.S2, fs = st.outStation, t0 = P.T0 + st.outT0;
+      let note = "";
+      if (st.view === "S2") {
+        const m2 = new Set(out.results.S2.contacts.map((c) => c.req_id)), old = s1.contacts.filter((c) => c.start >= t0), lost = old.filter((c) => !m2.has(c.req_id)).length;
+        note = `S2: ${s1.contacts.filter((c) => c.station_id === fs && c.end > t0).length} contacts affected on ${fs}, ${lost} requests lost, ${out.results.S2.unfulfilled.filter((u) => u.reason === "STATION_OUTAGE").length} unfulfilled with STATION_OUTAGE.`;
+      } else if (st.view === "S3") {
+        const chain = out.results.S3.log.slice(s1.log.length);
+        note = "S3 decision chain: " + chain.map((e) => `${e.event} ${e.req_id}${e.reason ? " [" + e.reason + "]" : ""}`).join(" → ");
+      }
+      const cmp = ver.rows ? h("div", { class: "card", style: "margin-top:12px" }, h("h3", {}, "Against the verified Python result"),
+        h("p", { class: "note" }, "Compared with " + ver.source + ". Same requests served and same utilization means the plans agree; contact start times may differ by up to 1 s because browser passes are built from 30 s positions."),
+        h("table", {}, h("tr", {}, ["Scenario", "Python: fulfilled / P1 / preempt.", "Browser: fulfilled / P1 / preempt.", "Utilization POGO / BOSS / HULA", "Agree"].map((c) => h("th", {}, c))),
+          ver.rows.map((r) => h("tr", {}, h("td", {}, r.sc), h("td", {}, `${r.v.fulfilled} / ${r.v.p1} / ${r.v.pre}`), h("td", {}, `${r.b.fulfilled} / ${r.b.p1} / ${r.b.pre}`),
+            h("td", {}, P.stations.map((s) => `${r.b.util[s.id]}${r.b.util[s.id] === r.v.util[s.id] ? "" : " (Python " + r.v.util[s.id] + ")"}`).join(" / ")), h("td", { class: r.ok ? "match" : "differ" }, r.ok ? "✓ same" : "differs")))),
+        out.usedPy ? exactPlanCheck(st, out) : null)
+        : h("div", { class: "card", style: "margin-top:12px" }, h("h3", {}, "No verified Python result for these settings"), h("p", { class: "note" }, "Changed: " + (ver.reasons.join("; ") || "nothing") + ". Only the default configuration and the grid points (mask 0/5/10/15° with turnaround 60/120/300 s) were run in Python."));
+
+      results.replaceChildren(
+        h("div", { class: "controls" }, h("span", {}, "Show"), seg([["S1", "S1 routine"], ["S2", "S2 outage"], ["S3", "S3 anomaly"]], st.view, (v) => { st.view = v; update(); })),
+        h("div", { class: "grid cols3" },
+          stat(P.pct(m.fulfilled_pct), `requests fulfilled (${m.fulfilled}/${m.requests_total})`), stat(P.pct(m.priority1_fulfilled_pct), `priority 1 (${m.priority1_fulfilled}/${m.priority1_total})`),
+          stat(String(m.preemption_count), "preemptions"),
+          ...P.stations.map((s) => stat(P.pct(m.utilization_pct[s.id]), `${s.id} utilization · ${out.passes.filter((p) => p.station_id === s.id).length} passes`)),
+          stat(`${out.ms.passes.toFixed(0)} + ${out.ms.schedule.toFixed(0)} ms`, out.usedPy ? "passes (stored) + scheduling" : "passes + scheduling, all three scenarios")),
+        h("div", { class: "card", style: "margin-top:12px" }, gantt, P.gLegend(), note ? h("p", { class: "note", style: "margin-top:8px" }, note) : null),
+        cmp,
+        h("p", { class: "note", style: "margin-top:8px" }, "Browser pass accuracy against Python at every mask, both satellite sets: AOS and LOS within 1 s (limit 5 s). Scheduling on those passes serves the same requests at the same stations as Python at all 156 golden cases. See presentation/test/."));
+      act.draw = (t) => gantt.setHead(t);
+    }
+    update();
+  }
+  function exactPlanCheck(st, out) {
+    const rows = ["S1", "S2", "S3"].map((sc) => { const py = detail(st.algorithm, sc).contacts; return [sc, csvText(py) === ContactScheduler.planCsv(out.results[sc])]; });
+    return h("p", { class: "note" }, "Using the stored Python passes, the JavaScript plan CSV is byte-identical to Python's: " + rows.map(([sc, ok]) => `${sc} ${ok ? "yes" : "NO"}`).join(", ") + ".");
+  }
+
+  const add = (short, title, mount, clock, verified) => P.scenes.push({ short, title, mount: wrapFn(mount), clock: !!clock, verified });
   add("Overview", "Overview and problem framing", overview);
   add("Map", "Ground tracks and visibility circles", mapScene, true);
   add("Passes", "Passes per station", passesScene);
@@ -426,4 +595,5 @@
   add("Metrics", "Metrics", metricsScene);
   add("Sensitivity", "Sensitivity over the verified grid", sensitivityScene);
   add("V&V", "Verification and validation", vvScene);
+  add("What-if", "What-if (not verified): browser passes and the JavaScript scheduler", whatIfScene, true, false);
 })();

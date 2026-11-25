@@ -57,6 +57,8 @@ def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--config", default=os.path.join(ROOT, "config"))
     p.add_argument("--out", default=os.path.join(ROOT, "presentation", "data", "grid.json"))
+    p.add_argument("--ephemeris-out", default=os.path.join(ROOT, "presentation", "data", "ephemeris_generated.json"),
+                   help="30 s positions of the generated satellite set, for the what-if page")
     a = p.parse_args(argv)
 
     base_run = config.load_run(a.config)
@@ -70,6 +72,11 @@ def main(argv=None):
         start = config.build_params(run).horizon_start
         reqs, _ = config.load_requests(a.config, sats.keys())
         anomaly = config.anomaly_request(run, list(sats.keys()))
+        if sat_set == "generated":     # the bundle carries the real set's ephemeris; the what-if page needs this one
+            tracks = passmod.sample_tracks(sats, ts, start, run["horizon_hours"], base_run["sample_step_s"])
+            eph_generated = {"step_s": base_run["sample_step_s"], "horizon_start": start,
+                             "satellites": [{"sat_id": f"N{x['NORAD_CAT_ID']}", "name": x["OBJECT_NAME"],
+                                             "tracks": tracks[f"N{x['NORAD_CAT_ID']}"]} for x in records]}
         for mask in MASKS:
             psl = passmod.compute_passes(sats, stations, ts, start, run["horizon_hours"], mask)
             for turnaround in TURNAROUNDS:
@@ -101,6 +108,10 @@ def main(argv=None):
         json.dump(doc, f, sort_keys=True, ensure_ascii=False, separators=(",", ":"))
         f.write("\n")
     print(f"wrote {a.out}: {len(points)} grid points", file=sys.stderr)
+    with open(a.ephemeris_out, "w") as f:
+        json.dump(eph_generated, f, sort_keys=True, separators=(",", ":"))
+        f.write("\n")
+    print(f"wrote {a.ephemeris_out}: {len(eph_generated['satellites'])} satellites", file=sys.stderr)
     return 0
 
 

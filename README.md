@@ -93,9 +93,10 @@ plan CSVs, `bundle.json`).
 
 ## Presentation (verified mode)
 
-An interactive, dependency-free web page in `presentation/` replays the verified results: ten scenes,
-stepped with the arrow keys (or 1–0), with a shared clock for the map and the Gantt charts. Every scene carries
-the notional / self-directed labels. Browsers block data loading from `file://`, so serve the folder:
+An interactive, dependency-free web page in `presentation/`: ten scenes that replay the verified results and an
+eleventh, clearly labelled "not verified", that recomputes in the browser. Step with the arrow keys (1–0 jump to
+scenes 1–10); a shared clock drives the map and the Gantt charts. Every scene carries the notional /
+self-directed labels. Browsers block data loading from `file://`, so serve the folder:
 
 ```bash
 python3 -m http.server 8000 --directory presentation     # then open http://localhost:8000
@@ -113,35 +114,61 @@ python3 -m http.server 8000 --directory presentation     # then open http://loca
 | 8 Metrics | Fulfilment, utilization against the 70 % GAO line, preemptions, cross-checked against the Python metrics |
 | 9 Sensitivity | Fulfilment against mask and turnaround over the 144-run grid |
 | 10 V&V | The generated RVTM |
+| 11 What-if (not verified) | Change algorithm, satellite set, mask, turnaround, station positions, request load, outage and anomaly; see fulfilment, utilization and the Gantt recomputed live, next to the verified Python result where one exists |
 
 Data: `presentation/data/` holds `bundle.json` and `timing.json` (copied from `out/`), `grid.json`
 (`tools/run_grid.py`: mask {0, 5, 10, 15°} × turnaround {60, 120, 300 s} × algorithm × scenario × satellite
-set, byte-identical on every run) and the Natural Earth 110m coastline (public domain, see
-`data/MANIFEST.md`). `timing.json` is a wall-clock measurement and changes with every run.
+set, byte-identical on every run), `ephemeris_generated.json` (30 s positions of the generated set, from the same
+tool) and the Natural Earth 110m coastline (public domain, see `data/MANIFEST.md`). `timing.json` is a
+wall-clock measurement and changes with every run.
 
-Not built yet: the what-if mode itself (continuous parameters and station moves in the browser), the polar sky
-plot, the request-load and station-latitude sensitivity, and the terrain mask. In verified mode only the default
-configuration and the grid points exist.
+Not built yet: the polar sky plot and the terrain mask.
 
-### JavaScript scheduler port
+### What-if mode (scene 11, not verified)
+
+The what-if mode runs entirely in the browser, with no libraries:
+
+1. **Passes** (`presentation/passes.js`): rather than run SGP4 in the browser, it reuses the SGP4 positions that
+   Python already wrote to `bundle.json` (latitude, longitude, height every 30 s), interpolates them to 1 s with a
+   cubic curve, and computes the elevation from any station position geometrically. A pass is a run of whole
+   seconds at or above the mask. This is what makes the mask, station latitude/longitude and satellite set
+   continuous parameters.
+2. **Requests**: the committed 80, or generated with a seed and a priority mix following DD-5. The browser random
+   generator is not Python's, so a seed there is not seed 20261123.
+3. **Scheduling** (`presentation/scheduler.js`): the JavaScript port of `src/scheduler.py`.
+
+How closely it follows Python, measured by `presentation/test/`:
+
+| Check | Result |
+|---|---|
+| Scheduler port vs Python, same passes | Byte-identical plan CSV, decision log and unfulfilled list at all 144 grid points, the default configuration of both sets and 80 randomized cases |
+| Browser passes vs Python passes | Same pass count at every mask 0, 5, 10, 15° and per-station, for both satellite sets; AOS and LOS within 1 s (requirement SCH-002: 5 s) |
+| Plan from browser passes vs plan from Python passes | Same requests served at the same stations in all 156 cases; contact start times differ by at most 1 s (238 of 8,171 contacts differ at all) |
+| The page, all 48 grid configurations | Fulfilled, priority-1, preemptions and utilization agree with the stored Python result for S1, S2 and S3 (checked in headless Edge) |
+
+So a browser plan is not byte-identical to Python's when its passes come from the browser, which is why the mode
+is labelled "not verified". With "use the stored Python passes" ticked (default real configuration) the page also
+shows that the JavaScript plan CSV is byte-identical to Python's for S1, S2 and S3. Settings can be preset in the
+URL, for example `?wi=set:generated,maskOn:1,mask:5,taOn:1,ta:60#11`.
+
+### JavaScript scheduler port: tests
 
 `presentation/scheduler.js` is a line-for-line port of `src/scheduler.py` (`schedule`, `replan`, `insert`, plus
 `planCsv` and `metrics`). It is pure and uses integer seconds only, so the plan does not depend on input order.
-It is not yet wired into the page: the what-if mode also needs passes computed in the browser (satellite.js),
-which is not built.
 
 The port is tested for byte-identical output with Python (the brief's golden-file test):
 
 ```bash
 python tools/make_golden.py                       # Python scheduler -> presentation/test/golden.json
-node --test presentation/test/scheduler.test.js   # Node 18+, no dependencies
+node --test presentation/test/*.test.js           # Node 18+, no dependencies (scheduler, passes, what-if)
 ```
 
 `golden.json` holds the scheduler inputs and SHA-256 hashes of the Python outputs (plan CSV bytes, decision log,
 unfulfilled list) for all 144 grid points, the default configuration of both satellite sets, and 80 seeded
 randomized cases that exercise preemption, outage and re-placement far more than the real data does (the real S1
 plan has no preemptions). The test also has known-answer tests that mirror the Python ones, boundary tests at
-exactly t₀ and t_a, and a cross-check of the metrics against `bundle.json`. Any difference blocks the what-if mode.
+exactly t₀ and t_a, and a cross-check of the metrics against `bundle.json`. Any difference blocks the what-if mode
+(brief: "Verification of the presentation").
 
 ## Results summary
 
@@ -177,7 +204,7 @@ tools/      fetch_ephemeris.py fetch_gp.py freeze_sats.py make_generated_sats.py
 data/       de421.bsp, CelesTrak snapshot, MANIFEST.md
 trace/      rvtm.csv, evidence/
 out/        generated plans and bundle.json
-presentation/ index.html core.js scenes.js style.css scheduler.js data/ test/   (presentation, JS scheduler port)
+presentation/ index.html core.js scenes.js style.css scheduler.js passes.js whatif.js data/ test/   (presentation, JS port)
 notes/      hours.csv
 ```
 
@@ -191,9 +218,10 @@ Not done yet:
 - The Papyrus BDD and activity diagrams (SVG export).
 - The hours log (`notes/hours.csv`).
 - The requirements are drafts awaiting your approval; they are only frozen once approved.
-- The presentation's what-if mode (the JavaScript scheduler port exists and is tested, but needs satellite.js
-  for in-browser passes and a UI), the sky plot, and the request-load and station-latitude sensitivity. The
-  verified-mode presentation (10 scenes) is built but has only been checked in headless Edge, not by a person
-  clicking through it or in other browsers.
+- The presentation's polar sky plot and terrain mask. The presentation (verified scenes 1–10 and the what-if
+  scene 11) has only been checked in headless Edge, not by a person clicking through it or in other browsers; the
+  what-if controls were exercised through URL presets, not by dragging sliders.
+- The what-if mode uses the SGP4 positions stored by Python, not satellite.js, so a new satellite set needs
+  positions from Python first. The brief's satellite.js option for the SCH-002 cross-check is not used.
 
 Out of scope: RF link budget, antenna slew dynamics, command content, telemetry processing and operator data.
