@@ -16,28 +16,52 @@ Package: `ContactScheduler`. All blocks are «block».
 | RequestQueue | `requests : Request[*]` | `ordered(algorithm) : Request[*]` |
 | PlanReport | none | `writePlanCsv(result)`, `metrics(result) : Metrics`, `writeBundle(result)` |
 
-Value types or blocks used as data:
+Data types. Draw records as «block» (a «valueType» cannot own fields). Use one «valueType» `Time`
+(unit: s, integer Unix seconds, UTC) for every time field. Data-type fields follow `src/model.py`
+(snake_case); block properties and operations stay camelCase. The code's `Event` is called `DecisionEvent` here.
 
 | Type | Fields |
 |---|---|
 | Station | `id`, `lat_deg`, `lon_deg`, `alt_m`, `mask_deg`, `turnaround_s`, `antennas = 1` |
-| Pass | `sat_id`, `station_id`, `aos`, `tca`, `los`, `maxEl_deg` |
+| Pass | `sat_id`, `station_id`, `aos`, `tca`, `los`, `max_el_deg` |
 | Request | `req_id`, `sat_id`, `priority`, `min_duration_s`, `window_start`, `window_end` |
 | Contact | `req_id`, `sat_id`, `station_id`, `start`, `end` |
+| Unfulfilled | `req_id`, `reason : ReasonCode` |
 | Result | `contacts : Contact[*]`, `unfulfilled : Unfulfilled[*]`, `log : DecisionEvent[*]` |
-| DecisionEvent | `seq`, `event`, `req_id`, `sat_id`, `station_id`, `start`, `end`, `reason` |
+| DecisionEvent | `seq`, `event : EventType`, `req_id`, `sat_id`, `station_id`, `start`, `end`, `reason` |
+| Params | `algorithm : Algorithm`, `horizon_start`, `horizon_s = 86400`, `turnaround_s_override`, `outage_station`, `outage_t0`, `anomaly_t` |
+| Track | `sat_id`, `samples : (lat_deg, lon_deg, height_km)[*]` at `sampleStepS` spacing |
+| Metrics | `requests_total`, `fulfilled`, `fulfilled_pct`, `priority1_total`, `priority1_fulfilled`, `priority1_fulfilled_pct`, `utilization_pct` (one per station), `preemption_count`, `unfulfilled : Unfulfilled[*]`, `unfulfilled_by_reason` |
 
-Relationships:
-- `Scheduler` uses `Propagator` (passes), `StationCatalog` (stations) and `RequestQueue` (requests), and its
-  `Result` is consumed by `PlanReport`. Draw these as associations from `Scheduler`.
-- `Propagator` reads `StationCatalog` (positions and masks).
+Enumerations (closed sets, DD-4 and TS-01):
+
+| Enumeration | Literals |
+|---|---|
+| ReasonCode | `NO_PASS_IN_WINDOW`, `PASS_TOO_SHORT`, `ANTENNA_CONFLICT`, `PREEMPTED`, `STATION_OUTAGE` |
+| EventType | `considered`, `placed`, `rejected`, `preempted`, `re-placed` |
+| Algorithm | `priority_weighted`, `earliest_start` |
+
+Relationships. Every line must be true of the code (see `docs/` and `src/`):
+- `Scheduler` does **not** call `Propagator`. `src/scheduler.py` is pure (it imports only `model.py`), and
+  `src/cli.py` hands it the passes. Do not draw a Scheduler–Propagator association. Show the coupling as
+  dashed dependencies on the data types instead:
+  - `Propagator` → `Pass` (produces); `Scheduler` → `Pass` (consumes).
+  - `Scheduler` → `Request` and `Station` (consumes); `Scheduler` → `Result` (returns).
+  - `PlanReport` → `Result` (consumes).
+- Optional sixth block, `Orchestrator` (the code's `cli.py`), with the five blocks above as parts, if you want
+  the wiring visible. SE-4 asks for the five blocks as a minimum, so adding it is allowed.
+- `Propagator` → `StationCatalog` (dependency, reads positions and masks).
+- `StationCatalog` composes `Station[3]`; `RequestQueue` composes `Request[*]`.
 - `Result` composes `Contact`, `Unfulfilled` and `DecisionEvent`.
+- `bdd_example.svg` in this folder shows this layout (a teaching illustration, not the Papyrus export).
+  `sysml_tutorial.md` explains each choice.
 - Add a requirements table or diagram with «satisfy» links:
 
 | Block | Satisfies |
 |---|---|
 | Propagator | SCH-001, SCH-002 |
 | Scheduler | SCH-003, SCH-004, SCH-005, SCH-006, SCH-007, SCH-009 |
+| RequestQueue | SCH-009 (its ordering ends in a unique ID, DD-2) |
 | PlanReport | SCH-008, SCH-010 |
 | StationCatalog | supports SCH-001 and SCH-003 (mask and turnaround values) |
 
