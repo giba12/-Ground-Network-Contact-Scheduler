@@ -7,9 +7,11 @@ second. TCA is rounded to the nearest second. Passes are clipped to the horizon.
 import math
 from datetime import datetime, timezone
 
+import numpy as np
 from skyfield.api import EarthSatellite, wgs84
 from sgp4.exporter import export_tle
 
+from . import terrain
 from .model import Pass
 
 PAD_S = 1800   # search margin so passes straddling the horizon edges are complete
@@ -35,13 +37,49 @@ def elevation_deg(sat, station, ts, epochs):
     return alt.degrees
 
 
-def compute_passes(sats, stations, ts, start, hours, mask_override=None):
+def _terrain_passes(sat_id, sat, st, times, start, flat_mask, profile, cache=None):
+    """Passes above an azimuth-dependent mask max(flat_mask, terrain horizon), by a 1 s sweep (CR-02).
+
+    A pass is a run of whole seconds with elevation >= the mask at that second's azimuth, which is the same
+    definition as the flat-mask path (AOS and LOS are whole seconds, no sub-mask second inside a pass).
+    """
+    key = (sat_id, st.id, st.lat_deg, st.lon_deg, st.alt_m)
+    if cache is not None and key in cache:
+        el, az_deg = cache[key]
+    else:
+        alt, az, _ = (sat - _topos(st)).at(times).altaz()
+        el, az_deg = alt.degrees, az.degrees
+        if cache is not None:
+            cache[key] = (el, az_deg)
+    up = np.concatenate(([False], el >= terrain.mask_at(flat_mask, profile, az_deg), [False]))
+    edges = np.flatnonzero(up[1:] != up[:-1])
+    out = []
+    for i0, after in zip(edges[0::2], edges[1::2]):
+        i1 = after - 1
+        if i1 - i0 < 1:                       # a one-second run is dropped, as in the flat-mask path
+            continue
+        i0, i1 = int(i0), int(i1)               # plain ints: plan files and JSON must not see numpy integers
+        k = i0 + int(np.argmax(el[i0:i1 + 1]))
+        out.append(Pass(sat_id, st.id, start + i0, start + k, start + i1, round(float(el[k]), 2)))
+    return out
+
+
+def compute_passes(sats, stations, ts, start, hours, mask_override=None, horizons=None, cache=None):
+    """horizons: optional {station_id: terrain horizon profile (deg per degree of azimuth)} (terrain mask, CR-02).
+    A station with a profile uses max(flat mask, horizon(az)); `mask_override` still sets the flat part.
+    cache: optional dict that keeps the elevation/azimuth sweeps, so several masks reuse one geometry pass."""
     end = start + int(hours * 3600)
     t0 = ts.from_datetime(datetime.fromtimestamp(start - PAD_S, timezone.utc))
     t1 = ts.from_datetime(datetime.fromtimestamp(end + PAD_S, timezone.utc))
-    out = []
+    out, times = [], None
     for st in stations:
         mask = st.mask_deg if mask_override is None else float(mask_override)
+        if horizons and st.id in horizons:
+            if times is None:
+                times = _times(ts, range(start, end + 1))
+            for sat_id, sat in sats.items():
+                out.extend(_terrain_passes(sat_id, sat, st, times, start, mask, horizons[st.id], cache))
+            continue
         for sat_id, sat in sats.items():
             t, ev = sat.find_events(_topos(st), t0, t1, altitude_degrees=mask)
             when = [d.timestamp() for d in t.utc_datetime()]

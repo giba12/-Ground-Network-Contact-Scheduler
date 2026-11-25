@@ -96,12 +96,12 @@
 
   /** Runs of whole seconds with elevation >= mask. A one-second run is dropped, as in the Python passes. */
   function findPasses(series, mask, start, satId, stationId) {
-    const out = [], n = series.length;
+    const out = [], n = series.length, lim = typeof mask === "number" ? () => mask : (k) => mask[k];   // constant or per-second mask
     let i = 0;
     while (i < n) {
-      if (series[i] < mask) { i++; continue; }
+      if (series[i] < lim(i)) { i++; continue; }
       let j = i, best = i;
-      while (j + 1 < n && series[j + 1] >= mask) { j++; if (series[j] > series[best]) best = j; }
+      while (j + 1 < n && series[j + 1] >= lim(j + 1)) { j++; if (series[j] > series[best]) best = j; }
       if (j - i >= 1) out.push({ sat_id: satId, station_id: stationId, aos: start + i, tca: start + best, los: start + j, max_el_deg: Math.round(series[best] * 100) / 100 });
       i = j + 1;
     }
@@ -113,19 +113,49 @@
    *        maskOverride (number or null), cache (Map, optional; reuse it to skip recomputing elevations)}.
    * Returns passes sorted by (aos, station_id, sat_id), the order of the Python passes.
    */
+  /** Terrain horizon at an azimuth: linear interpolation, periodic over 360 degrees (src/terrain.py horizon_at). */
+  function horizonAt(profile, azDeg) {
+    const n = profile.length, x = (((azDeg % 360) + 360) % 360) / (360 / n), f = Math.floor(x), t = x - f;
+    return profile[f % n] * (1 - t) + profile[(f + 1) % n] * t;
+  }
+
+  /** Per-second mask max(flat mask, terrain horizon at that second's azimuth), from an azimuth series. */
+  function maskSeries(azSeries, flatMask, profile) {
+    const out = new Float64Array(azSeries.length);
+    for (let i = 0; i < out.length; i++) out[i] = Math.max(flatMask, horizonAt(profile, azSeries[i]));
+    return out;
+  }
+
+  /** Azimuth (deg) for every whole second. */
+  function azimuthSeries(track, st) {
+    const frame = stationFrame(st), n = track.length / 3, out = new Float64Array(n);
+    for (let i = 0; i < n; i++) out[i] = skyAt(track, frame, i).az;
+    return out;
+  }
+
+  /**
+   * Optional opts.horizons: {stationId: [terrain horizon deg per degree of azimuth]} applies the terrain mask
+   * (change note CR-02) to those stations: mask(az) = max(flat mask, horizon(az)). maskOverride still sets the flat part.
+   */
   function computePasses(opts) {
     const cache = opts.cache || new Map(), out = [];
     for (const st of opts.stations) {
       const mask = opts.maskOverride === null || opts.maskOverride === undefined ? st.mask_deg : Number(opts.maskOverride);
+      const profile = opts.horizons && opts.horizons[st.id];
       for (const satId of Object.keys(opts.tracks).sort()) {
         const key = [opts.tracks[satId].length, satId, st.lat_deg, st.lon_deg, st.alt_m].join("|") + "|" + (opts.trackTag || "");
         if (!cache.has(key)) cache.set(key, elevationSeries(opts.tracks[satId], st));
-        out.push(...findPasses(cache.get(key), mask, opts.start, satId, st.id));
+        let lim = mask;
+        if (profile) {
+          if (!cache.has(key + "|az")) cache.set(key + "|az", azimuthSeries(opts.tracks[satId], st));
+          lim = maskSeries(cache.get(key + "|az"), mask, profile);
+        }
+        out.push(...findPasses(cache.get(key), lim, opts.start, satId, st.id));
       }
     }
     out.sort((a, b) => a.aos - b.aos || (a.station_id < b.station_id ? -1 : a.station_id > b.station_id ? 1 : 0) || (a.sat_id < b.sat_id ? -1 : a.sat_id > b.sat_id ? 1 : 0));
     return out;
   }
 
-  return { ecef, buildTrack, elevationSeries, stationFrame, skyAt, skyPath, findPasses, computePasses };
+  return { ecef, buildTrack, elevationSeries, stationFrame, skyAt, skyPath, findPasses, computePasses, horizonAt, maskSeries, azimuthSeries };
 });

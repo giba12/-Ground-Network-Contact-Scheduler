@@ -31,9 +31,13 @@ for (const set of Object.keys(ephemeris)) {
 }
 const cache = new Map();
 
+const horizons = read("..", "data", "horizons.json").stations;
+const profiles = Object.fromEntries(Object.entries(horizons).map(([id, h]) => [id, h.horizon_deg]));
+
 function compare(set, key) {
-  const mask = key === "default" ? null : Number(key);
-  const js = BP.computePasses({ tracks: tracks[set], start: START, stations, maskOverride: mask, cache, trackTag: set });
+  const terrainOn = key.startsWith("terrain_"), k = terrainOn ? key.slice(8) : key;     // "terrain_5" = terrain mask over a 5 deg flat mask
+  const mask = k === "default" ? null : Number(k);
+  const js = BP.computePasses({ tracks: tracks[set], start: START, stations, maskOverride: mask, horizons: terrainOn ? profiles : null, cache, trackTag: set });
   const py = golden.sets[set].passes[key].map((a) => ({ sat_id: a[0], station_id: a[1], aos: a[2], tca: a[3], los: a[4], max_el_deg: a[5] }));
   // pair passes per (satellite, station) in time order
   const pair = (list) => { const m = new Map(); for (const p of list) { const k = p.sat_id + "|" + p.station_id; if (!m.has(k)) m.set(k, []); m.get(k).push(p); } return m; };
@@ -52,8 +56,9 @@ function compare(set, key) {
 }
 
 for (const set of ["real", "generated"]) {
-  for (const key of ["default", "0", "5", "10", "15"]) {
-    test(`${set} set, mask ${key === "default" ? "per station" : key + "°"}: browser passes agree with Python within ${TOL} s`, (t) => {
+  for (const key of ["default", "0", "5", "10", "15", "terrain_default", "terrain_0", "terrain_5", "terrain_10", "terrain_15"]) {
+    const label = key.replace("terrain_", "").replace("default", "per station") + (/^\d+$/.test(key.replace("terrain_", "")) ? "°" : "");
+    test(`${set} set, ${key.startsWith("terrain_") ? "TERRAIN mask over " : ""}mask ${label}: browser passes agree with Python within ${TOL} s`, (t) => {
       const r = compare(set, key);
       t.diagnostic(`${r.js} browser passes, ${r.py} Python passes, worst AOS/LOS delta ${r.worst} s over ${r.n} pairs`);
       assert.deepEqual(r.problems.slice(0, 8), []);
@@ -100,4 +105,24 @@ test("findPasses: one-second runs are dropped, and the maximum is the time of cl
   const s = Float64Array.from([0, 6, 7, 9, 8, 0, 6, 0]);
   const p = BP.findPasses(s, 5, 1000, "SAT", "STA");
   assert.deepEqual(p.map((x) => [x.aos, x.tca, x.los, x.max_el_deg]), [[1001, 1003, 1004, 9]]);
+});
+
+test("terrain mask: horizon interpolation matches the Python rule and never lowers the mask", () => {
+  const prof = [0, 10, 0, 0];                                         // 90 degree spacing, like the Python test
+  assert.ok(Math.abs(BP.horizonAt(prof, 45) - 5) < 1e-12 && Math.abs(BP.horizonAt(prof, 450) - 10) < 1e-12 && Math.abs(BP.horizonAt(prof, -45) - 0) < 1e-12);
+  const m = BP.maskSeries(Float64Array.from([0, 90, 180]), 5, prof);
+  assert.deepEqual(Array.from(m), [5, 10, 5]);
+});
+
+test("terrain mask: never adds visibility, and is actually applied at POGO (real set, per-station masks)", () => {
+  const flat = compare("real", "default"), terr = compare("real", "terrain_default");
+  assert.equal(flat.js, terr.js);                                      // the notional masks hide most terrain: same pass count
+  const total = (opts) => BP.computePasses(Object.assign({ tracks: tracks.real, start: START, stations, maskOverride: null, cache, trackTag: "real" }, opts))
+    .filter((p) => p.station_id === "POGO").reduce((a, p) => a + (p.los - p.aos), 0);
+  const f = total({}), t = total({ horizons: profiles });
+  assert.ok(t < f, `terrain ${t} s vs flat ${f} s`);
+  assert.ok(f - t < 400, "a small effect at the notional 5 degree mask");
+  // at a 0 degree flat mask the terrain matters at every station
+  const at0 = (h) => BP.computePasses({ tracks: tracks.real, start: START, stations, maskOverride: 0, horizons: h, cache, trackTag: "real" });
+  assert.ok(at0(profiles).length < at0(null).length);
 });

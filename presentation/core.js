@@ -114,10 +114,11 @@ const Presentation = (() => {
   P.start = async function start() {
     const stage = $("stage");
     try {
-      const [bundle, grid, coast, timing, ephGen] = await Promise.all([
+      const [bundle, grid, coast, timing, ephGen, horizons] = await Promise.all([
         getJSON("data/bundle.json"), getJSON("data/grid.json"), getJSON("data/coastline_110m.geojson"), getJSON("data/timing.json"),
-        getJSON("data/ephemeris_generated.json")]);
-      P.data = { bundle, grid, coast, timing, ephGen };
+        getJSON("data/ephemeris_generated.json"), getJSON("data/horizons.json")]);
+      P.data = { bundle, grid, coast, timing, ephGen, horizons };
+      P.profiles = Object.fromEntries(Object.entries(horizons.stations).map(([id, h]) => [id, h.horizon_deg]));   // terrain horizon per degree of azimuth
       prepare(bundle, grid);
     } catch (e) {
       const file = location.protocol === "file:";

@@ -21,7 +21,7 @@ sys.path.insert(0, ROOT)
 
 from skyfield.api import Loader  # noqa: E402
 
-from src import config, passes as passmod, report, scheduler  # noqa: E402
+from src import config, passes as passmod, report, scheduler, terrain  # noqa: E402
 from src.model import EARLIEST_START, PRIORITY_WEIGHTED  # noqa: E402
 
 MASKS = (0, 5, 10, 15)
@@ -64,7 +64,8 @@ def main(argv=None):
     base_run = config.load_run(a.config)
     stations = config.load_stations(a.config)
     ts = Loader(os.path.join(ROOT, "data")).timescale()
-    points, detail = [], {}
+    points, detail, terrain_points = [], {}, []
+    horizons = terrain.load_horizons(a.config)
     for sat_set in SETS:
         run = dict(base_run, satellite_set=sat_set)
         records, _ = config.load_satellite_records(a.config, run)
@@ -87,6 +88,20 @@ def main(argv=None):
                         points.append(point(sat_set, mask, turnaround, alg, scen, res, rq, params,
                                             stations, len(psl)))
             print(f"{sat_set} mask {mask}: {len(psl)} passes", file=sys.stderr)
+        # terrain mask (CR-02): max(flat mask, terrain horizon). The mask axis is the flat part; None = per-station
+        # defaults with the default turnarounds. Satellite geometry is computed once and reused for every mask.
+        geom = {}
+        for mask in list(MASKS) + [None]:
+            psl = passmod.compute_passes(sats, stations, ts, start, run["horizon_hours"], mask, horizons, geom)
+            for turnaround in ([None] if mask is None else list(TURNAROUNDS)):
+                for alg in ALGORITHMS:
+                    out = run_scenarios(alg, psl, reqs, stations, run, anomaly, turnaround)
+                    for scen in SCENARIOS:
+                        res, rq, params = out[scen]
+                        pt = point(sat_set, mask, turnaround, alg, scen, res, rq, params, stations, len(psl))
+                        pt["terrain_mask"] = True
+                        terrain_points.append(pt)
+            print(f"{sat_set} terrain mask {mask}: {len(psl)} passes", file=sys.stderr)
         if sat_set == "real":                     # default configuration, both algorithms, for replay
             psl = passmod.compute_passes(sats, stations, ts, start, run["horizon_hours"])
             for alg in ALGORITHMS:
@@ -102,7 +117,8 @@ def main(argv=None):
     doc = {"schema_version": 1, "labels": [LABEL], "seed": base_run["seed"],
            "axes": {"mask_deg": list(MASKS), "turnaround_s": list(TURNAROUNDS),
                     "algorithm": list(ALGORITHMS), "scenario": list(SCENARIOS), "satellite_set": list(SETS)},
-           "points": points, "default_detail": {"satellite_set": "real", "algorithms": detail}}
+           "points": points, "default_detail": {"satellite_set": "real", "algorithms": detail},
+           "terrain_points": terrain_points}
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, "w") as f:
         json.dump(doc, f, sort_keys=True, ensure_ascii=False, separators=(",", ":"))

@@ -32,7 +32,7 @@ sys.path.insert(0, ROOT)
 
 from skyfield.api import Loader, wgs84  # noqa: E402
 
-from src import config, passes as passmod, report, scheduler  # noqa: E402
+from src import config, passes as passmod, report, scheduler, terrain  # noqa: E402
 from src.model import EARLIEST_START, PRIORITY_WEIGHTED, Params, Pass, Request, Station  # noqa: E402
 
 MASKS = (0, 5, 10, 15)
@@ -134,6 +134,7 @@ def main(argv=None):
     stations = config.load_stations(a.config)
     ts = Loader(os.path.join(ROOT, "data")).timescale()
     sets, cases, sky = {}, [], []
+    horizons = terrain.load_horizons(a.config)
     for sat_set in SETS:
         run_cfg = dict(base_run, satellite_set=sat_set)
         records, _ = config.load_satellite_records(a.config, run_cfg)
@@ -154,6 +155,10 @@ def main(argv=None):
                         cases.append({"set": sat_set, "mask": mask, "turnaround": turnaround, "algorithm": alg,
                                       "scenario": scen, **digest(out[scen])})
             print(f"{sat_set} mask {mask}: {len(psl)} passes", file=sys.stderr)
+        geom = {}                  # terrain-mask passes (CR-02) for the browser terrain test: same masks, same inputs
+        for mask in list(MASKS) + [None]:
+            tpsl = passmod.compute_passes(sats, stations, ts, start, run_cfg["horizon_hours"], mask, horizons, geom)
+            entry["passes"]["terrain_" + ("default" if mask is None else str(mask))] = [pass_row(x) for x in tpsl]
         sets[sat_set] = entry
         if sat_set == "real":      # azimuth/elevation from skyfield for the polar sky plot test (psl = default passes)
             for st in stations:

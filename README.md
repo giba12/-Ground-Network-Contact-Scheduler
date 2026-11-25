@@ -126,8 +126,42 @@ The sky-plot arcs come from the same browser geometry as the what-if mode (store
 interpolated); against skyfield, azimuth differs by 0.011° and elevation by 0.002° at worst on the six passes
 tested (`presentation/test/passes.test.js`, fixture from `tools/make_golden.py`). The pass times are Python's.
 
-Not built yet: the terrain mask, a stretch goal in the brief that replaces the flat mask. It changes SCH-001, so
-it needs a recorded requirement change first, and it needs a DEM download.
+### Terrain horizon mask (optional stretch goal, change note CR-02 PROPOSED)
+
+The brief's stretch goal: replace the flat elevation mask with the terrain horizon. It changes SCH-001, so it is
+recorded as change note CR-02 in `docs/requirements.md`, **proposed and awaiting your approval**. It is off by
+default (`terrain_mask: false` in `config/run.yaml`), so in the default configuration every verified result and
+SCH-001 to SCH-010 are unchanged (the flat grid is byte-identical to before).
+
+```bash
+python tools/fetch_dem.py        # once: 161 elevation tiles, 15 MB, into data/dem/ (git-ignored)
+python tools/make_horizons.py    # tiles -> config/horizons.json (committed, 6.6 KB)
+```
+
+- **Method:** for every degree of azimuth, march out from the station every 30 m to 20 km and keep the largest
+  angle atan2(h − h₀ − d²/2R, d) (Earth curvature, no refraction, sea level for water). The mask at azimuth az is
+  max(flat mask, horizon(az)). A terrain pass is a run of whole seconds at or above that mask, the same definition
+  as before. `src/dem.py` (tile decoding and horizon), `src/terrain.py` (the run-time mask), `src/passes.py`.
+- **Data:** AWS Terrain Tiles (a mosaic of USGS NED, NASA SRTM, Polar Geospatial Center 5 m and NOAA ETOPO1; per
+  station zoom 11, 12, 12; sources listed in `data/MANIFEST.md`). At 76.5° N the zoom-10 tile is ETOPO1 only
+  (about 1.8 km resolution), so POGO uses zoom 11, which comes from the 5 m polar mosaic.
+- **Check:** the tile pipeline gives BOSS a site height of 166 m against 163.6 m from the independent USGS query.
+- **Result with the notional masks (5°, 10°, 10°):** terrain reaches 6.2° at POGO, 9.7° at BOSS and 7.7° at HULA, so
+  only POGO is affected (14 % of azimuths; 138 s of 36,462 s visible time lost; same 112 passes). Terrain matters
+  when the flat mask is lower: at a 0° mask it removes 11 of 149 passes and fulfilment drops from 77 to 73 requests
+  (real set, priority-weighted, turnaround 120 s). `presentation/data/grid.json` has a `terrain_points` list for the
+  same grid plus the default configuration.
+- **Limits:** the published coordinates are not surveyed antenna positions (under 1 km), so the profile is
+  illustrative; the observer height is the DEM height at those coordinates (it differs from the configured
+  altitude by 60 m at POGO and 61 m at HULA); data resolution differs by site; 20 km radius; the 30 m march step
+  quantizes a nearby obstacle (about 0.06° for a wall at 1 km); no refraction; no buildings or antenna structures.
+- **Tests:** `tests/test_SCH_001_terrain_mask.py` (13 tests: PNG decoder against an independent encoder, horizon of
+  a synthetic wall, never more visibility than the flat mask, every second above the azimuth-dependent mask, sweep
+  equal to the event finder on a flat horizon) and the browser passes in `presentation/test/passes.test.js` agree
+  with Python's terrain passes within 1 s at every mask for both satellite sets.
+- **On the page:** scene 3 has a terrain horizon toggle (`?terrain=1#3`) that draws the silhouette; scene 11 has a
+  terrain checkbox (`terrain:1` in the URL preset) and compares with the stored Python terrain results (all 156
+  scenario rows agree in headless Edge).
 
 ### What-if mode (scene 11, not verified)
 
@@ -203,9 +237,9 @@ README.md
 docs/       conops.md requirements.md trade.md
 model/      papyrus_spec.md (SysML content to draw; the exported SVGs are not yet made)
 config/     run.yaml stations.yaml requests.yaml satellites_real.json satellites_generated.yaml
-src/        model.py config.py passes.py scheduler.py report.py cli.py
+src/        model.py config.py passes.py scheduler.py report.py cli.py terrain.py dem.py
 tests/      test_SCH_001_*.py … test_SCH_010_*.py, conftest.py, synth.py
-tools/      fetch_ephemeris.py fetch_gp.py freeze_sats.py make_generated_sats.py gen_requests.py make_rvtm.py compare_algorithms.py run_grid.py make_golden.py
+tools/      fetch_ephemeris.py fetch_gp.py freeze_sats.py make_generated_sats.py gen_requests.py make_rvtm.py compare_algorithms.py run_grid.py make_golden.py fetch_dem.py make_horizons.py
 data/       de421.bsp, CelesTrak snapshot, MANIFEST.md
 trace/      rvtm.csv, evidence/
 out/        generated plans and bundle.json
@@ -223,7 +257,8 @@ Not done yet:
 - The Papyrus BDD and activity diagrams (SVG export).
 - The hours log (`notes/hours.csv`).
 - The requirements are drafts awaiting your approval; they are only frozen once approved.
-- The presentation's terrain mask (stretch goal). The presentation (verified scenes 1–10 and the what-if
+- Your approval of change note CR-02 (terrain mask); until then it is a proposal, off by default.
+- The presentation (verified scenes 1–10 and the what-if
   scene 11) has only been checked in headless Edge, not by a person clicking through it or in other browsers; the
   what-if controls were exercised through URL presets, not by dragging sliders.
 - The what-if mode uses the SGP4 positions stored by Python, not satellite.js, so a new satellite set needs

@@ -5,3 +5,4 @@ __pycache__/
 data/*.bsp
 node_modules/
 results.xml
+data/dem/

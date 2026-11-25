@@ -64,7 +64,7 @@
    */
   function run(cfg, env) {
     const t0 = now();
-    const passes = cfg.passes || BP.computePasses({ tracks: env.tracks, start: env.start, stations: cfg.stations, maskOverride: cfg.maskOverride, cache: env.cache, trackTag: env.tag });
+    const passes = cfg.passes || BP.computePasses({ tracks: env.tracks, start: env.start, stations: cfg.stations, maskOverride: cfg.maskOverride, horizons: cfg.horizons || null, cache: env.cache, trackTag: env.tag });
     const t1 = now();
     const stations = cfg.stations.map((s) => ({ id: s.id, turnaround_s: s.turnaround_s }));
     const common = { algorithm: cfg.algorithm, horizon_start: env.start, horizon_s: HORIZON, turnaround_s_override: cfg.turnaroundOverride === undefined ? null : cfg.turnaroundOverride };

@@ -119,6 +119,7 @@ def write_bundle(path, *, run, sat_info, records, tle, requests, anomaly, passes
             "grid_point": {"algorithm": run["algorithm"],
                            "mask_deg_override": run.get("mask_deg_override"),
                            "turnaround_s_override": run.get("turnaround_s_override"),
+                           "terrain_mask": bool(run.get("terrain_mask", False)),
                            "satellite_set": run["satellite_set"]},
             "scenarios": run.get("scenarios", {}),
             "replan_time_limit_s": 10,

@@ -6,6 +6,7 @@ algorithm: priority_weighted   # priority_weighted | earliest_start
 seed: 20261123
 mask_deg_override: null        # null = per-station value from stations.yaml
 turnaround_s_override: null
+terrain_mask: false            # true = azimuth-dependent mask max(flat, terrain horizon from config/horizons.json); change note CR-02
 sample_step_s: 30              # ephemeris sampling for bundle.json
 
 # Scenarios (docs/conops.md). sat_index refers to the satellite set's sat_ids in sorted order.

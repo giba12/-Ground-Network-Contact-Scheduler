@@ -8,13 +8,14 @@ SCH-010 are frozen once you approve this file; later changes need a recorded cha
 | ID | Date | Change |
 |---|---|---|
 | CR-01 | 2026-11-21 | Scope change: real Satellite Control Network station locations (Pituffik/POGO, New Boston/BOSS, Kaena Point/HULA) move from out of scope to in scope, using published reference coordinates. Operator data stays out of scope. Affected: system definition, scope table, Labels row, `config/stations.yaml`. Requirements SCH-001 to SCH-010 are unchanged. Mask, turnaround, antenna count and requests remain notional. |
+| CR-02 | 2026-11-25 | **PROPOSED, awaiting your approval.** Stretch goal from the project brief: an optional terrain horizon mask. Off by default (`terrain_mask: false` in `config/run.yaml`), so in the default configuration every verified result and SCH-001 to SCH-010 are unchanged. When on, a station's elevation mask depends on azimuth: mask(az) = max(flat mask, terrain horizon angle at az), with the horizon profiles in `config/horizons.json`, computed from public elevation tiles (`tools/fetch_dem.py`, `tools/make_horizons.py`). The wording of SCH-001 is not changed: "configured elevation mask" is read as the flat value or, with the terrain mask on, the azimuth-dependent one (Definitions, Pass). SCH-002 (±5 s) also applies to terrain-mask passes. Affected: Definitions (Pass), `config/run.yaml`, `config/horizons.json`, `src/passes.py`, tests named `test_SCH_001_terrain_*`. Limits: the published station coordinates are not surveyed antenna positions (under 1 km), so the horizon is illustrative; the data resolution differs by site; 20 km radius; no refraction; no buildings or antenna structures. |
 
 ## 2. Definitions (these fix the meaning of every term used below)
 
 | Term | Definition |
 |---|---|
 | Horizon | 86,400 s starting 2026-11-23T00:00:00Z. Scheduler decisions use integer seconds only. |
-| Pass | One interval during which a satellite is above a station's elevation mask. AOS is rounded up and LOS rounded down to whole seconds, so a pass never includes a sub-mask instant. TCA is rounded to the nearest second. |
+| Pass | One interval during which a satellite is above a station's elevation mask (a constant, or with the optional terrain mask of CR-02 the azimuth-dependent value max(flat mask, terrain horizon at that azimuth)). AOS is rounded up and LOS rounded down to whole seconds, so a pass never includes a sub-mask instant. TCA is rounded to the nearest second. |
 | Request | `req_id`, `sat_id`, `priority` (1 highest to 3), `min_duration_s`, `window_start`, `window_end`. |
 | Contact | One request satisfied by one interval inside one pass at one station and inside the request window. Its duration is exactly `min_duration_s` (DD-1). |
 | Turnaround | Minimum gap in seconds between the end of one contact and the start of the next on the same antenna, set per station. |

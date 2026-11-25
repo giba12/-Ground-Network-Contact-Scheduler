@@ -13,7 +13,7 @@ from collections import Counter
 
 from skyfield.api import Loader
 
-from . import config, passes as passmod, report, scheduler
+from . import config, passes as passmod, report, scheduler, terrain
 
 
 def _context(config_dir):
@@ -24,7 +24,8 @@ def _context(config_dir):
     sats = passmod.build_satellites(records, ts)
     params = config.build_params(run)
     mask = run.get("mask_deg_override")
-    psl = passmod.compute_passes(sats, stations, ts, params.horizon_start, run["horizon_hours"], mask)
+    horizons = terrain.load_horizons(config_dir) if run.get("terrain_mask") else None     # optional, CR-02
+    psl = passmod.compute_passes(sats, stations, ts, params.horizon_start, run["horizon_hours"], mask, horizons)
     requests, _doc = config.load_requests(config_dir, sats.keys())
     return run, stations, records, sat_info, ts, sats, params, psl, requests
 

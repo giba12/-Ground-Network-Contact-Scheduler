@@ -35,5 +35,8 @@ for f in ("bundle.json", "timing.json"):
     print("+ copy", f, "-> presentation/data/")
     shutil.copyfile(os.path.join(HERE, "out", f), os.path.join(HERE, "presentation", "data", f))
 
+print("+ copy config/horizons.json -> presentation/data/")
+shutil.copyfile(os.path.join(HERE, "config", "horizons.json"), os.path.join(HERE, "presentation", "data", "horizons.json"))
+
 if rc_tests not in (0, 5):
     sys.exit(rc_tests)

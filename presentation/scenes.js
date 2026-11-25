@@ -151,18 +151,24 @@
   // 3. Passes
   // ================================================================================================
   let passesView = new URLSearchParams(location.search).get("passes") === "elev" ? "elev" : "sky";   // ?passes=elev#3
+  let skyTerrain = new URLSearchParams(location.search).get("terrain") === "1";                        // ?terrain=1#3
   function passesScene(host, act) {
     host.append(...head("Passes: where contacts can exist",
       "Pass times are the Python/skyfield passes above each station's mask (AOS rounds up and LOS down to whole seconds). The sky plot shows where in the sky each pass runs; the elevation view shows when and how high."));
     const body = h("div");
     const show = (v) => { passesView = v; act.draw = null; body.replaceChildren(); (v === "sky" ? skyView : elevationView)(body, act); if (act.draw) act.draw(P.T0 + P.t); };
-    host.append(h("div", { class: "controls" }, h("span", {}, "View"), seg([["sky", "Polar sky plot"], ["elev", "Elevation against time"]], passesView, show)), body);
+    host.append(h("div", { class: "controls" }, h("span", {}, "View"), seg([["sky", "Polar sky plot"], ["elev", "Elevation against time"]], passesView, show),
+      h("span", {}, "Terrain horizon (CR-02)"), seg([["0", "off"], ["1", "on"]], skyTerrain ? "1" : "0", (v) => { skyTerrain = v === "1"; show(passesView); })), body);
     show(passesView);
   }
 
   function skyView(host, act) {
     const R = 140, C = 170, W = 340, H = 346, step = 10;
     const tracks = tracksFor("real"), wrap = h("div", { class: "grid cols3" }), markers = [];
+    // With the terrain horizon on, passes are recomputed in the browser above max(flat mask, terrain horizon).
+    const terrainPasses = skyTerrain ? BrowserPasses.computePasses({ tracks, start: P.T0, stations: B().meta.stations, maskOverride: null, horizons: P.profiles, cache: WI.elev, trackTag: "real" })
+      .map((p) => ({ sat_id: p.sat_id, station_id: p.station_id, a: p.aos, l: p.los, max_el_deg: p.max_el_deg })) : null;
+    const passList = terrainPasses || P.pass;
     const expect = { POGO: [11, 14], BOSS: [2, 4], HULA: [2, 4] };
     const xy = (az, el) => { const r = R * (90 - Math.max(el, 0)) / 90, a = az * Math.PI / 180; return [C + r * Math.sin(a), C + 4 - r * Math.cos(a)]; };
     for (const s of P.stations) {
@@ -173,7 +179,15 @@
       [["N", 0], ["E", 90], ["S", 180], ["W", 270]].forEach(([t, az]) => { const [x, y] = xy(az, -9); svg.append(sv("text", { x, y: y + 4, "text-anchor": "middle", "font-size": 12, "font-weight": 600 }, t)); });
       for (const el of [30, 60]) svg.append(sv("text", { x: C + 3, y: C + 4 - R * (90 - el) / 90 - 2, "font-size": 9, class: "muted" }, el + "°"));
       const frame = BrowserPasses.stationFrame({ lat_deg: s.lat_deg, lon_deg: s.lon_deg, alt_m: s.alt_m });
-      const ps = P.pass.filter((p) => p.station_id === s.id);
+      const ps = passList.filter((p) => p.station_id === s.id);
+      let terrainNote = null;
+      if (skyTerrain) {                                           // the terrain silhouette: the ring between the horizon and the terrain curve
+        const prof = P.profiles[s.id], curve = prof.map((hd, i) => xy(i * 360 / prof.length, Math.max(hd, 0)).map((v) => v.toFixed(1)).join(","));
+        const ring = `M${C - R},${C + 4} A${R},${R} 0 1 0 ${C + R},${C + 4} A${R},${R} 0 1 0 ${C - R},${C + 4} Z`;
+        svg.append(sv("path", { d: `${ring} M${curve.join(" L")} Z`, "fill-rule": "evenodd", fill: "var(--muted)", opacity: 0.45 }, sv("title", {}, `${s.id} terrain horizon`)));
+        const hmax = Math.max(...prof), azMax = prof.indexOf(hmax) * 360 / prof.length, flatHit = prof.filter((v) => v > s.mask_deg).length / prof.length;
+        terrainNote = `Terrain up to ${hmax.toFixed(1)}° at azimuth ${azMax.toFixed(0)}°; above the ${s.mask_deg}° mask at ${(flatHit * 100).toFixed(0)} % of azimuths.`;
+      }
       for (const p of ps) {
         const path = BrowserPasses.skyPath(tracks[p.sat_id], s, p.a - P.T0, p.l - P.T0, step);
         svg.append(sv("polyline", { points: path.map(([, az, el]) => xy(az, el).map((v) => v.toFixed(1)).join(",")).join(" "), fill: "none", stroke: P.satColor(p.sat_id), "stroke-width": 1.6, opacity: 0.6, "stroke-linejoin": "round" },
@@ -183,11 +197,12 @@
       const readout = h("div", { class: "note" }, "");
       markers.push({ s, frame, layer, readout });
       const perSat = ps.length / P.satIds.length, [lo, hi] = expect[s.id] || [0, 0], ok = perSat >= lo && perSat <= hi;
-      wrap.append(h("div", { class: "card" }, h("h3", {}, s.id), svg, h("div", {}, `${ps.length} passes · ${perSat.toFixed(1)} per satellite per day`),
-        h("div", { class: "note " + (ok ? "ok" : "warn") }, `Expected ${lo}–${hi}: ${ok ? "within range" : "outside range"} · mask ${s.mask_deg}° (dashed)`), readout));
+      const flatN = P.pass.filter((p) => p.station_id === s.id).length;
+      wrap.append(h("div", { class: "card" }, h("h3", {}, s.id), svg, h("div", {}, `${ps.length} passes · ${perSat.toFixed(1)} per satellite per day` + (skyTerrain ? ` (${flatN} with the flat mask)` : "")),
+        h("div", { class: "note " + (ok ? "ok" : "warn") }, `Expected ${lo}–${hi}: ${ok ? "within range" : "outside range"} · mask ${s.mask_deg}° (dashed)`), terrainNote ? h("div", { class: "note" }, terrainNote) : null, readout));
     }
     host.append(wrap, h("div", { class: "legend" }, P.satIds.map((id, k) => h("span", {}, h("i", { style: `background:var(--sat${k})` }), P.satName[id]))));
-    host.append(h("p", { class: "note" }, "North is up and azimuth runs clockwise (east to the right); the outer ring is the horizon and the centre is straight overhead. Arcs are drawn from the stored 30 s SGP4 positions, interpolated in the browser, between each pass's Python AOS and LOS; against skyfield they differ by under 0.02° in azimuth and 0.01° in elevation. Press play to watch the satellites cross."));
+    host.append(h("p", { class: "note" }, "North is up and azimuth runs clockwise (east to the right); the outer ring is the horizon and the centre is straight overhead. Arcs are drawn from the stored 30 s SGP4 positions, interpolated in the browser, between each pass's Python AOS and LOS; against skyfield they differ by under 0.02° in azimuth and 0.01° in elevation. Press play to watch the satellites cross." + (skyTerrain ? " Grey is the terrain horizon from public elevation tiles (20 km radius, from the published station coordinates, so illustrative); passes are then recomputed in the browser above max(flat mask, terrain horizon), and agree with Python's terrain passes within 1 s. With the notional 5°/10°/10° masks the terrain only matters at POGO; lower the mask in scene 11 to see it everywhere." : "")));
     act.draw = (t) => {
       const sec = Math.round(t - P.T0);
       for (const m of markers) {
@@ -481,7 +496,7 @@
     return { set: "real", algorithm: "priority_weighted", maskOn: false, mask: 10, taOn: false, ta: 180,
       outStation: sc.S2.outage_station, outT0: P.iso(sc.S2.outage_t0) - P.T0,
       anT: P.iso(sc.S3.anomaly_t) - P.T0, anSat: sc.S3.sat_index, anPrio: sc.S3.priority, anDur: sc.S3.min_duration_s,
-      reqMode: "committed", n: 80, seed: 1, p1: 15, p2: 35, usePy: false, view: "S1",
+      reqMode: "committed", n: 80, seed: 1, p1: 15, p2: 35, usePy: false, view: "S1", terrain: false,
       stations: P.stations.map((s) => ({ id: s.id, lat: s.lat_deg, lon: s.lon_deg, alt: s.alt_m, mask: s.mask_deg, ta: s.turnaround_s })) };
   }
   /** Presets from the URL: ?wi=set:generated,maskOn:1,mask:5,taOn:1,ta:60,algorithm:earliest_start#11 (shareable links). */
@@ -515,8 +530,8 @@
     const stations = st.stations.map((s) => ({ id: s.id, lat_deg: s.lat, lon_deg: s.lon, alt_m: s.alt, mask_deg: s.mask, turnaround_s: s.ta }));
     const requests = st.reqMode === "committed" ? committedFor(st.set)
       : WhatIf.generateRequests({ n: st.n, seed: st.seed, p1: st.p1 / 100, p2: st.p2 / 100, satIds: ids, start: P.T0 });
-    const canPy = st.set === "real" && !st.maskOn && unchanged(st, d) && st.stations.every((s, i) => s.mask === d.stations[i].mask);
-    const cfg = { algorithm: st.algorithm, maskOverride: st.maskOn ? st.mask : null, turnaroundOverride: st.taOn ? st.ta : null, stations, requests,
+    const canPy = st.set === "real" && !st.terrain && !st.maskOn && unchanged(st, d) && st.stations.every((s, i) => s.mask === d.stations[i].mask);
+    const cfg = { algorithm: st.algorithm, horizons: st.terrain ? P.profiles : null, maskOverride: st.maskOn ? st.mask : null, turnaroundOverride: st.taOn ? st.ta : null, stations, requests,
       outage: { station: st.outStation, t0: P.T0 + st.outT0 },
       anomaly: { t: P.T0 + st.anT, sat_id: ids[st.anSat], priority: st.anPrio, min_duration_s: st.anDur, width_s: 7200 } };
     if (st.usePy && canPy) cfg.passes = B().passes.map((p) => ({ sat_id: p.sat_id, station_id: p.station_id, aos: p.a, tca: p.t, los: p.l, max_el_deg: p.max_el_deg }));
@@ -536,10 +551,14 @@
     if (!st.maskOn && !st.stations.every((s, i) => s.mask === d.stations[i].mask)) reasons.push("per-station mask edited");
     if (!st.taOn && !st.stations.every((s, i) => s.ta === d.stations[i].ta)) reasons.push("per-station turnaround edited");
     let source = null, get = null;
-    if (!st.maskOn && !st.taOn) { if (st.set !== "real") reasons.push("the generated set has no stored default run"); else { source = "the stored default run (per-station masks and turnarounds)"; get = (sc) => { const m = metricsFor(st.algorithm, sc); return { fulfilled: m.fulfilled, p1: m.p1n, pre: m.pre, util: Object.fromEntries(Object.entries(m.util).map(([k, v]) => [k, Math.round(v * 10) / 10])) }; }; } }
+    const pool = st.terrain ? G().terrain_points : G().points;
+    if (!st.maskOn && !st.taOn && st.terrain) {
+      source = "the stored terrain-mask default run (per-station masks and turnarounds)";
+      get = (sc) => { const p = pool.find((x) => x.algorithm === st.algorithm && x.satellite_set === st.set && x.scenario === sc && x.mask_deg === null && x.turnaround_s === null); return { fulfilled: p.fulfilled, p1: p.priority1_fulfilled, pre: p.preemption_count, util: p.utilization_pct }; };
+    } else if (!st.maskOn && !st.taOn) { if (st.set !== "real") reasons.push("the generated set has no stored default run"); else { source = "the stored default run (per-station masks and turnarounds)"; get = (sc) => { const m = metricsFor(st.algorithm, sc); return { fulfilled: m.fulfilled, p1: m.p1n, pre: m.pre, util: Object.fromEntries(Object.entries(m.util).map(([k, v]) => [k, Math.round(v * 10) / 10])) }; }; } }
     else if (st.maskOn && st.taOn) {
       if (!ax.mask_deg.includes(st.mask) || !ax.turnaround_s.includes(st.ta)) reasons.push(`mask ${st.mask}° and turnaround ${st.ta} s are not both grid values`);
-      else { source = `grid point (${st.set}, mask ${st.mask}°, turnaround ${st.ta} s)`; get = (sc) => { const p = G().points.find((x) => x.algorithm === st.algorithm && x.satellite_set === st.set && x.scenario === sc && x.mask_deg === st.mask && x.turnaround_s === st.ta); return { fulfilled: p.fulfilled, p1: p.priority1_fulfilled, pre: p.preemption_count, util: p.utilization_pct }; }; }
+      else { source = `${st.terrain ? "terrain-mask " : ""}grid point (${st.set}, mask ${st.mask}°, turnaround ${st.ta} s)`; get = (sc) => { const p = pool.find((x) => x.algorithm === st.algorithm && x.satellite_set === st.set && x.scenario === sc && x.mask_deg === st.mask && x.turnaround_s === st.ta); return { fulfilled: p.fulfilled, p1: p.priority1_fulfilled, pre: p.preemption_count, util: p.utilization_pct }; }; }
     } else reasons.push("the verified grid overrides mask and turnaround together");
     if (reasons.length || !get) return { reasons };
     const rows = scens.map((sc) => { const v = get(sc), m = out.metrics[sc], b = { fulfilled: m.fulfilled, p1: m.priority1_fulfilled, pre: m.preemption_count, util: m.utilization_pct }; return { sc, v, b, ok: same(v, b) }; });
@@ -573,6 +592,7 @@
       h("h3", {}, "Parameters"),
       range("Mask (all)", 0, 25, 1, "mask", (v) => `${v}°`, null, touch("maskOn", maskCheck)), maskCheck,
       range("Turnaround", 0, 600, 30, "ta", (v) => `${v} s`, null, touch("taOn", taCheck)), taCheck,
+      check("terrain horizon mask (CR-02): max(flat, terrain)", "terrain"),
       h("h3", {}, "Stations (lat°, lon°, mask°, turnaround s)"),
       ...st.stations.map((s) => h("div", { class: "stn" }, h("b", {}, s.id), ...[["lat", -90, 90, 0.5], ["lon", -180, 180, 0.5], ["mask", 0, 45, 1], ["ta", 0, 900, 30]].map(([k, lo, hi, sp]) =>
         h("input", { type: "number", min: lo, max: hi, step: sp, value: s[k], "aria-label": `${s.id} ${k}`, onchange: (e) => { const v = Number(e.target.value); if (Number.isFinite(v)) s[k] = Math.max(lo, Math.min(hi, v)); e.target.value = s[k]; go(); } })))),
