@@ -4,4 +4,4 @@ mask_deg,passes,total_pass_seconds
 5,31,15633
 10,27,11077
 15,27,8030
-result: every 1 s elevation sample inside every pass >= its mask (see test_SCH_001_no_sample_below_mask)
+result: see results.xml (test_SCH_001_no_sample_below_mask checks every 1 s sample against the mask)

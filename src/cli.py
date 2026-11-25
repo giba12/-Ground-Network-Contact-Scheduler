@@ -34,9 +34,11 @@ def cmd_passes(config_dir, out_dir):
     run, stations, records, sat_info, ts, sats, params, psl, requests = _context(config_dir)
     c = Counter(p.station_id for p in psl)
     print(f"satellite set: {run['satellite_set']} ({len(sats)} satellites), passes: {len(psl)}")
+    override = run.get("mask_deg_override")
     for st in stations:
+        mask = st.mask_deg if override is None else override
         print(f"  {st.id}: {c[st.id]} passes, {c[st.id] / len(sats):.1f} per satellite per day "
-              f"(mask {st.mask_deg}°)")
+              f"(mask {mask}°{' with the terrain horizon' if run.get('terrain_mask') else ''})")
     print("expected: POGO about 11-14, BOSS and HULA about 2-4 per satellite per day")
 
 

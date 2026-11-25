@@ -45,7 +45,7 @@ def test_SCH_008_real_plans_report_every_station_and_match_hand_calculation(ctx,
         assert m["utilization_pct"][st.id] == float(want), st.id
 
 
-def test_SCH_008_evidence(ctx, scen, evidence):
+def test_evidence_sch008(ctx, scen, evidence):
     lines = ["SCH-008: utilization % per station (GAO reference line 70 %)"]
     for k in ("S1", "S2", "S3"):
         m = report.metrics(scen["results"][k], scen["requests"][k], ctx["stations"], scen["params"][k])

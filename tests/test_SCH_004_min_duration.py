@@ -42,7 +42,7 @@ def test_SCH_004_contacts_last_exactly_the_minimum(scen):
     assert all(c.end - c.start == by_id[c.req_id].min_duration_s for c in scen["results"]["S1"].contacts)
 
 
-def test_SCH_004_evidence(scen, evidence):
+def test_evidence_sch004(scen, evidence):
     n = sum(len(scen["results"][k].contacts) for k in ("S1", "S2", "S3"))
     evidence("sch004.txt", f"SCH-004: {n} contacts across S1-S3 checked against their minimum duration; "
              "short-pass requests are tested for PASS_TOO_SHORT (result in results.xml).")

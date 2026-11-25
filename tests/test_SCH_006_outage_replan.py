@@ -38,12 +38,32 @@ def test_SCH_006_executed_contacts_unchanged(scen):
     assert all(c in kept for c in executed)
 
 
-def test_SCH_006_in_progress_contact_on_failed_station_is_aborted(scen):
-    p2, s1, s2 = scen["p2"], scen["results"]["S1"], scen["results"]["S2"]
-    t0, failed = p2.outage_t0, p2.outage_station
-    in_progress = [c for c in s1.contacts if c.station_id == failed and c.start < t0 < c.end]
-    for c in in_progress:                      # may be empty for this seed; then the loop is vacuous
-        assert c not in s2.contacts
+def test_SCH_006_in_progress_contact_on_failed_station_is_aborted_and_replaced_elsewhere():
+    """A contact running on the failed station at t0 is aborted and its request returns to the queue."""
+    stations = [station("A"), station("B")]
+    passes = [mk_pass(0, 2000, station_id="A"), mk_pass(1000, 2000, station_id="B")]
+    reqs = [req("R1", dur=500, window_end=3000)]
+    base = scheduler.schedule(passes, reqs, stations, params())
+    assert [(c.station_id, c.start, c.end) for c in base.contacts] == [("A", 0, 500)]
+    res = scheduler.replan(base, passes, reqs, stations, params(outage_station="A", outage_t0=300))   # 0 < 300 < 500: in progress
+    assert [(c.station_id, c.start) for c in res.contacts] == [("B", 1000)]
+    assert [(e.event, e.reason) for e in res.log[len(base.log):]] == [("preempted", "STATION_OUTAGE"), ("re-placed", None)]
+
+
+def test_SCH_006_in_progress_contact_with_no_alternative_is_reported_station_outage():
+    stations = [station("A"), station("B")]
+    passes = [mk_pass(0, 2000, station_id="A")]
+    reqs = [req("R1", dur=500)]
+    base = scheduler.schedule(passes, reqs, stations, params())
+    res = scheduler.replan(base, passes, reqs, stations, params(outage_station="A", outage_t0=300))
+    assert res.contacts == []
+    assert [(u.req_id, u.reason) for u in res.unfulfilled] == [("R1", "STATION_OUTAGE")]
+
+
+def test_SCH_006_real_plan_in_progress_count_is_recorded(scen):
+    """On the real S1 plan no contact is in progress at t0 (the page says so); the synthetic tests above cover that case."""
+    p2, s1 = scen["p2"], scen["results"]["S1"]
+    assert [c for c in s1.contacts if c.station_id == p2.outage_station and c.start < p2.outage_t0 < c.end] == []
 
 
 def test_SCH_006_nothing_new_is_placed_before_t0(scen):
@@ -66,7 +86,7 @@ def test_SCH_006_synthetic_outage_moves_contact_to_other_station_and_freezes_the
     assert not res.unfulfilled
 
 
-def test_SCH_006_evidence(scen, evidence):
+def test_evidence_sch006(scen, evidence):
     s1, s2, p2 = scen["results"]["S1"], scen["results"]["S2"], scen["p2"]
     evidence("sch006.txt",
              f"SCH-006: outage at {p2.outage_station} t0={p2.outage_t0}; replan {scen['replan_s'] * 1000:.2f} ms "

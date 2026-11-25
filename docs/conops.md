@@ -27,7 +27,7 @@ Mask, turnaround, single antenna and all requests are notional. Draft of 2026-11
 **S1 — Routine 24 h plan.** The network scheduler loads the satellite set (real or generated), the three
 stations and 80 seeded requests (seed 20261123). The service computes every pass above each station's mask,
 orders the requests by the chosen algorithm, places contacts without antenna conflicts and turnaround violations,
-and writes `plan.csv`, utilization per station, the fulfilled percentage (overall and priority 1), and a reason
+and writes the plan CSVs (`plan_S1.csv` to `plan_S3.csv`), utilization per station, the fulfilled percentage (overall and priority 1), and a reason
 code for each unfulfilled request. Expected outcome: most priority-1 requests fulfilled; POGO carries most of
 the load; competition at BOSS and HULA produces rejections or preemptions.
 

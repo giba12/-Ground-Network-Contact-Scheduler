@@ -29,7 +29,10 @@ def _cwd_is_project_root(monkeypatch):
 
 @pytest.fixture(scope="session")
 def evidence():
-    """evidence(name, text): write a file under trace/evidence/ (the RVTM evidence column)."""
+    """evidence(name, text): write a file under trace/evidence/ (the RVTM evidence column).
+
+    Functions that only write evidence are named test_evidence_* and not test_SCH_*, so the RVTM does not count
+    them as verification tests: they assert nothing."""
     os.makedirs(EVIDENCE_DIR, exist_ok=True)
 
     def write(name, text):

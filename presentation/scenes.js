@@ -515,7 +515,8 @@
     if (!WI.tracks[set]) {
       const eph = set === "real" ? B().ephemeris : Object.fromEntries(P.data.ephGen.satellites.map((s) => [s.sat_id, s.tracks]));
       WI.tracks[set] = Object.fromEntries(Object.entries(eph).map(([id, s]) => [id, BrowserPasses.buildTrack(s, B().meta.ephemeris_step_s, P.HORIZON)]));
-      for (const s of P.data.ephGen.satellites) { if (!(s.sat_id in P.satIndex)) P.satIndex[s.sat_id] = Number(s.sat_id.slice(-1)) - 1; P.satName[s.sat_id] = s.name; }
+      const genIds = P.data.ephGen.satellites.map((s) => s.sat_id).sort();          // colour = position in sorted order, like the real set
+      for (const s of P.data.ephGen.satellites) { if (!(s.sat_id in P.satIndex)) P.satIndex[s.sat_id] = genIds.indexOf(s.sat_id); P.satName[s.sat_id] = s.name; }
     }
     return WI.tracks[set];
   }

@@ -61,7 +61,19 @@ def test_SCH_009_plan_independent_of_request_and_pass_order(ctx, scen, seed):
            [(u.req_id, u.reason) for u in scen["results"]["S1"].unfulfilled]
 
 
-def test_SCH_009_evidence(two_runs, evidence):
+def test_SCH_010_plan_csv_rows_equal_the_bundle_contacts(two_runs):
+    """plan_S1..S3.csv and bundle.json contacts come from the same rows (written by one CLI run)."""
+    import csv
+    import json
+    with open(os.path.join(two_runs[0], "bundle.json")) as f:
+        bundle = json.load(f)
+    for k in ("S1", "S2", "S3"):
+        with open(os.path.join(two_runs[0], f"plan_{k}.csv"), newline="") as f:
+            rows = list(csv.DictReader(f))
+        assert rows and rows == bundle["contacts"][k], k
+
+
+def test_evidence_sch009(two_runs, evidence):
     lines = ["SCH-009: SHA-256 of two independent runs"]
     for name in FILES:
         h1, h2 = (sha256(os.path.join(d, name)) for d in two_runs)

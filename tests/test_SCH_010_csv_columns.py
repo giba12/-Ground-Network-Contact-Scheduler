@@ -51,13 +51,11 @@ def test_SCH_010_empty_plan_still_has_the_header(tmp_path):
     assert path.read_text() == HEADER + "\n"
 
 
-def test_SCH_010_csv_rows_equal_bundle_rows(scen):
-    """The plan CSV and the bundle contacts come from the same rows (report.contact_rows)."""
-    for k, res in scen["results"].items():
-        rows = report.contact_rows(res)
-        assert list(rows[0]) == ["satellite", "station", "start", "end", "request_id"]
+def test_SCH_010_contact_rows_have_the_specified_columns_in_order(scen):
+    for res in scen["results"].values():
+        assert list(report.contact_rows(res)[0]) == ["satellite", "station", "start", "end", "request_id"]
 
 
-def test_SCH_010_evidence(evidence):
+def test_evidence_sch010(evidence):
     evidence("sch010.txt", f"SCH-010: header must equal '{HEADER}'; times match "
              "YYYY-MM-DDTHH:MM:SSZ (tests/test_SCH_010_csv_columns.py).")

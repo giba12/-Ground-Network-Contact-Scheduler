@@ -22,7 +22,7 @@ def iso(e):
 
 
 def contact_rows(result):
-    """The rows shared by plan.csv and bundle.json."""
+    """The rows shared by the plan CSVs (plan_S1.csv ...) and bundle.json."""
     return [{"satellite": c.sat_id, "station": c.station_id, "start": iso(c.start),
              "end": iso(c.end), "request_id": c.req_id} for c in result.contacts]
 

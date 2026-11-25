@@ -65,7 +65,7 @@ python run_all.py
 Or individually:
 
 ```bash
-python -m pytest --junitxml=results.xml     # 92 tests, about 1 minute
+python -m pytest --junitxml=results.xml     # 108 tests, about 2-3 minutes
 python tools/make_rvtm.py                   # results.xml -> trace/rvtm.csv
 python -m src.cli all --config config --out out
 ```
@@ -225,7 +225,7 @@ From the run that produced the current RVTM (priority-weighted algorithm, real s
   the 10 s limit (SCH-006).
 - **S3:** A001 was placed at POGO at 12:48:01Z by preempting R080, which could not be re-placed and is
   reported as `PREEMPTED`.
-- **Verification:** all 10 requirements have passing tests (92 of 92). See `trace/rvtm.csv`.
+- **Verification:** all 10 requirements have passing tests (100 of 100 requirement tests; the helpers that only write evidence files are not counted). See `trace/rvtm.csv`.
 
 Utilization is far below the GAO 70 % reference line. The notional load of 80 requests does not oversubscribe
 POGO. DD-5 in `docs/requirements.md` allows tuning it, with the change recorded.

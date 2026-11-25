@@ -137,7 +137,7 @@ def test_SCH_005_displaced_request_is_replaced_on_another_pass():
     assert events == [("considered", "A1"), ("preempted", "R3"), ("placed", "A1"), ("re-placed", "R3")]
 
 
-def test_SCH_005_evidence(evidence):
+def test_evidence_sch003_sch005(evidence):
     evidence("sch003.txt", "SCH-003: turnaround known-answer cases and S1-S3 plan property are in "
              "(see tests/test_SCH_003_005_synthetic.py::test_SCH_003_*; result in results.xml).")
     evidence("sch005.txt", "SCH-005: priority 1 placed over priority 3 with room for one contact; equal "

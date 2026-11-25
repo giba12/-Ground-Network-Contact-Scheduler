@@ -64,7 +64,7 @@ def test_SCH_007_all_five_codes_are_covered_by_this_file():
     assert covered == set(REASON_CODES)
 
 
-def test_SCH_007_evidence(scen, evidence):
+def test_evidence_sch007(scen, evidence):
     lines = ["SCH-007: reason-code counts per scenario"]
     for k, r in scen["results"].items():
         counts = {}

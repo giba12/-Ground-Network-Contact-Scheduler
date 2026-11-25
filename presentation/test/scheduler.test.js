@@ -177,6 +177,17 @@ test("boundary: a contact starting exactly at t0 is not executed, so it can stil
   assert.deepEqual(r.contacts.map((c) => [c.req_id, c.station_id, c.start]), [["R1", "B", 1000]]);
   assert.deepEqual(unf(r), [["R2", "PREEMPTED"]]);
 });
+test("outage: a contact in progress on the failed station is aborted and re-placed, or reported STATION_OUTAGE", () => {
+  const stations = [sta("A"), sta("B")];
+  const passes = [pass(0, 2000, "SAT", "A"), pass(1000, 2000, "SAT", "B")], reqs = [req("R1", 2, 500, 0, 3000)];
+  const base = S.schedule(passes, reqs, stations, params(PW));
+  assert.deepEqual(base.contacts.map((c) => [c.station_id, c.start, c.end]), [["A", 0, 500]]);
+  const r = S.replan(base, passes, reqs, stations, params(PW, { outage_station: "A", outage_t0: 300 }));     // 0 < 300 < 500
+  assert.deepEqual(r.contacts.map((c) => [c.station_id, c.start]), [["B", 1000]]);
+  assert.deepEqual(r.log.slice(base.log.length).map((e) => [e.event, e.reason]), [["preempted", "STATION_OUTAGE"], ["re-placed", null]]);
+  const only = [pass(0, 2000, "SAT", "A")], b2 = S.schedule(only, reqs, stations, params(PW));
+  assert.deepEqual(unf(S.replan(b2, only, reqs, stations, params(PW, { outage_station: "A", outage_t0: 300 }))), [["R1", "STATION_OUTAGE"]]);
+});
 test("boundary: a contact on the failed station that ends exactly at t0 is complete and stays", () => {
   const stations = [sta("A"), sta("B")], passes = [pass(800, 1200, "SAT", "A"), pass(1500, 2000, "SAT", "B")], reqs = [req("R1", 2, 300, 800, 5000, "SAT")];
   const base = S.schedule(passes, reqs, stations, params(PW));

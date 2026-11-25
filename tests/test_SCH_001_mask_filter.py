@@ -53,10 +53,10 @@ def test_SCH_001_higher_mask_never_adds_visibility(by_mask):
     assert totals == sorted(totals, reverse=True), dict(zip(MASKS, totals))
 
 
-def test_SCH_001_evidence(by_mask, evidence):
+def test_evidence_sch001(by_mask, evidence):
     lines = ["SCH-001 mask filter: passes for N41599 and N47933 at POGO and HULA",
              "mask_deg,passes,total_pass_seconds"]
     for m in MASKS:
         lines.append(f"{m},{len(by_mask[m])},{sum(p.los - p.aos for p in by_mask[m])}")
-    lines.append("result: every 1 s elevation sample inside every pass >= its mask (see test_SCH_001_no_sample_below_mask)")
+    lines.append("result: see results.xml (test_SCH_001_no_sample_below_mask checks every 1 s sample against the mask)")
     evidence("sch001.txt", "\n".join(lines))

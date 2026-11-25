@@ -81,5 +81,5 @@ requirements; I have not cited rule numbers). This is my self-check, so please r
 | SCH-006 | `test_SCH_006_outage_replan.py` | Timed test | Replan time ≤ 10 s for 80 requests, 6 satellites, 3 stations; no contact at or after t₀ on the failed station; executed contacts unchanged. | `trace/evidence/sch006.txt` |
 | SCH-007 | `test_SCH_007_reason_codes.py` | Unit test | Every request not in the plan has exactly one code from the defined set; fulfilled plus unfulfilled equals total requests. | `trace/evidence/sch007.txt` |
 | SCH-008 | `test_SCH_008_utilization.py` | Known-answer test | One station with two 4,320 s contacts gives 10.0 %. | `trace/evidence/sch008.txt` |
-| SCH-009 | `test_SCH_009_determinism.py` | File hash comparison | Two runs give equal SHA-256 for `plan.csv` and for `bundle.json`. | `trace/evidence/sch009.txt` |
+| SCH-009 | `test_SCH_009_determinism.py` | File hash comparison | Two runs give equal SHA-256 for `plan_S1.csv`, `plan_S2.csv`, `plan_S3.csv` and for `bundle.json`. | `trace/evidence/sch009.txt` |
 | SCH-010 | `test_SCH_010_csv_columns.py` | Inspection (header check automated) | Header equals `satellite,station,start,end,request_id`; times end in `Z`. | `trace/evidence/sch010.txt` |
