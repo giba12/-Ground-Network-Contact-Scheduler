@@ -92,7 +92,7 @@
 
     const night = document.createElement("canvas"); night.width = 360; night.height = 180;
     const nctx = night.getContext("2d"), nimg = nctx.createImageData(360, 180);
-    const dark = matchMedia("(prefers-color-scheme: dark)").matches, nAlpha = dark ? 95 : 56;
+    const theme = document.documentElement.dataset.theme, dark = theme ? theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches, nAlpha = dark ? 95 : 56;
     function subsolar(t) {
       const jd = t / 86400 + 2440587.5, n = jd - 2451545.0;
       const L = (280.46 + 0.9856474 * n) % 360, g = (357.528 + 0.9856003 * n) % 360 * rad;

@@ -163,6 +163,11 @@ python tools/make_horizons.py    # tiles -> config/horizons.json (committed, 6.6
   terrain checkbox (`terrain:1` in the URL preset) and compares with the stored Python terrain results (all 156
   scenario rows agree in headless Edge).
 
+To publish the page somewhere that only admits inline CSS and JavaScript (for example as a Claude artifact), build one
+self-contained file with the data beside it: `python tools/build_page.py --out some/dir --title "..."` (run
+`python run_all.py` first so `presentation/data/` is current). The stylesheet follows the viewer's explicit
+light or dark choice as well as the operating system setting.
+
 ### What-if mode (scene 11, not verified)
 
 The what-if mode runs entirely in the browser, with no libraries:
@@ -239,7 +244,7 @@ model/      papyrus_spec.md (SysML content to draw; the exported SVGs are not ye
 config/     run.yaml stations.yaml requests.yaml satellites_real.json satellites_generated.yaml
 src/        model.py config.py passes.py scheduler.py report.py cli.py terrain.py dem.py
 tests/      test_SCH_001_*.py … test_SCH_010_*.py, conftest.py, synth.py
-tools/      fetch_ephemeris.py fetch_gp.py freeze_sats.py make_generated_sats.py gen_requests.py make_rvtm.py compare_algorithms.py run_grid.py make_golden.py fetch_dem.py make_horizons.py
+tools/      fetch_ephemeris.py fetch_gp.py freeze_sats.py make_generated_sats.py gen_requests.py make_rvtm.py compare_algorithms.py run_grid.py make_golden.py fetch_dem.py make_horizons.py build_page.py
 data/       de421.bsp, CelesTrak snapshot, MANIFEST.md
 trace/      rvtm.csv, evidence/
 out/        generated plans and bundle.json
