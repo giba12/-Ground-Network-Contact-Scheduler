@@ -43,7 +43,7 @@
         h("ol", { style: "margin:0;padding-left:20px" }, P.scenes.slice(1).map((s) => h("li", {}, s.title)))),
       h("div", { class: "card" }, h("h3", {}, "What this page is, and is not"),
         h("p", {}, "Scenes 1–10 are verified mode: every figure is a stored output of the Python scheduler (bundle.json, grid.json). Scene 11 is the what-if mode: computed live in the browser by a JavaScript port, clearly labelled not verified, and compared with the Python result wherever one exists."),
-        h("p", { class: "note" }, "Not built yet: the polar sky plot and the terrain mask."),
+        h("p", { class: "note" }, "Not built yet: the terrain mask (a stretch goal that changes SCH-001, so it needs a recorded requirement change)."),
         h("p", { class: "note" }, "Data produced at git commit " + m.git_commit + ". Station coordinates are public reference data for three Satellite Control Network sites (CR-01); elevation mask, turnaround, single antenna and the requests are notional."))));
     host.append(h("p", { class: "note" }, "Priority mapping (GAO priority matrix): 1 = emergency or launch support, 2 = health check, 3 = non-critical. Press → to start."));
     void dist;
@@ -150,9 +150,62 @@
   // ================================================================================================
   // 3. Passes
   // ================================================================================================
-  function passesScene(host) {
+  let passesView = new URLSearchParams(location.search).get("passes") === "elev" ? "elev" : "sky";   // ?passes=elev#3
+  function passesScene(host, act) {
     host.append(...head("Passes: where contacts can exist",
-      "Each dot is one pass: time of closest approach against its maximum elevation. Passes are computed with skyfield above each station's mask; AOS rounds up and LOS rounds down to whole seconds."));
+      "Pass times are the Python/skyfield passes above each station's mask (AOS rounds up and LOS down to whole seconds). The sky plot shows where in the sky each pass runs; the elevation view shows when and how high."));
+    const body = h("div");
+    const show = (v) => { passesView = v; act.draw = null; body.replaceChildren(); (v === "sky" ? skyView : elevationView)(body, act); if (act.draw) act.draw(P.T0 + P.t); };
+    host.append(h("div", { class: "controls" }, h("span", {}, "View"), seg([["sky", "Polar sky plot"], ["elev", "Elevation against time"]], passesView, show)), body);
+    show(passesView);
+  }
+
+  function skyView(host, act) {
+    const R = 140, C = 170, W = 340, H = 346, step = 10;
+    const tracks = tracksFor("real"), wrap = h("div", { class: "grid cols3" }), markers = [];
+    const expect = { POGO: [11, 14], BOSS: [2, 4], HULA: [2, 4] };
+    const xy = (az, el) => { const r = R * (90 - Math.max(el, 0)) / 90, a = az * Math.PI / 180; return [C + r * Math.sin(a), C + 4 - r * Math.cos(a)]; };
+    for (const s of P.stations) {
+      const svg = sv("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Sky plot of the passes over ${s.id}` });
+      for (const el of [0, 30, 60]) svg.append(sv("circle", { cx: C, cy: C + 4, r: R * (90 - el) / 90, fill: "none", stroke: el === 0 ? "var(--muted)" : "var(--line)", "stroke-width": el === 0 ? 1.5 : 1 }));
+      svg.append(sv("circle", { cx: C, cy: C + 4, r: R * (90 - s.mask_deg) / 90, fill: "none", stroke: "var(--bad)", "stroke-dasharray": "4 3" }));
+      for (const az of [0, 90, 180, 270]) { const [x1, y1] = xy(az, 90), [x2, y2] = xy(az, 0); svg.append(sv("line", { x1, y1, x2, y2, stroke: "var(--line)" })); }
+      [["N", 0], ["E", 90], ["S", 180], ["W", 270]].forEach(([t, az]) => { const [x, y] = xy(az, -9); svg.append(sv("text", { x, y: y + 4, "text-anchor": "middle", "font-size": 12, "font-weight": 600 }, t)); });
+      for (const el of [30, 60]) svg.append(sv("text", { x: C + 3, y: C + 4 - R * (90 - el) / 90 - 2, "font-size": 9, class: "muted" }, el + "°"));
+      const frame = BrowserPasses.stationFrame({ lat_deg: s.lat_deg, lon_deg: s.lon_deg, alt_m: s.alt_m });
+      const ps = P.pass.filter((p) => p.station_id === s.id);
+      for (const p of ps) {
+        const path = BrowserPasses.skyPath(tracks[p.sat_id], s, p.a - P.T0, p.l - P.T0, step);
+        svg.append(sv("polyline", { points: path.map(([, az, el]) => xy(az, el).map((v) => v.toFixed(1)).join(",")).join(" "), fill: "none", stroke: P.satColor(p.sat_id), "stroke-width": 1.6, opacity: 0.6, "stroke-linejoin": "round" },
+          sv("title", {}, `${P.satName[p.sat_id]} ${P.hms(p.a)}–${P.hms(p.l)}, max elevation ${p.max_el_deg}°`)));
+      }
+      const layer = sv("g"); svg.append(layer);
+      const readout = h("div", { class: "note" }, "");
+      markers.push({ s, frame, layer, readout });
+      const perSat = ps.length / P.satIds.length, [lo, hi] = expect[s.id] || [0, 0], ok = perSat >= lo && perSat <= hi;
+      wrap.append(h("div", { class: "card" }, h("h3", {}, s.id), svg, h("div", {}, `${ps.length} passes · ${perSat.toFixed(1)} per satellite per day`),
+        h("div", { class: "note " + (ok ? "ok" : "warn") }, `Expected ${lo}–${hi}: ${ok ? "within range" : "outside range"} · mask ${s.mask_deg}° (dashed)`), readout));
+    }
+    host.append(wrap, h("div", { class: "legend" }, P.satIds.map((id, k) => h("span", {}, h("i", { style: `background:var(--sat${k})` }), P.satName[id]))));
+    host.append(h("p", { class: "note" }, "North is up and azimuth runs clockwise (east to the right); the outer ring is the horizon and the centre is straight overhead. Arcs are drawn from the stored 30 s SGP4 positions, interpolated in the browser, between each pass's Python AOS and LOS; against skyfield they differ by under 0.02° in azimuth and 0.01° in elevation. Press play to watch the satellites cross."));
+    act.draw = (t) => {
+      const sec = Math.round(t - P.T0);
+      for (const m of markers) {
+        const here = [];
+        m.layer.replaceChildren();
+        P.satIds.forEach((id) => {
+          const sk = BrowserPasses.skyAt(tracks[id], m.frame, Math.max(0, Math.min(P.HORIZON, sec)));
+          if (sk.el < 0) return;
+          const [x, y] = xy(sk.az, sk.el), inView = sk.el >= m.s.mask_deg;
+          m.layer.append(sv("circle", { cx: x, cy: y, r: inView ? 6 : 4, fill: inView ? P.satColor(id) : "none", stroke: P.satColor(id), "stroke-width": 2 }, sv("title", {}, `${P.satName[id]} az ${sk.az.toFixed(0)}°, el ${sk.el.toFixed(1)}°`)));
+          if (inView) here.push(`${P.satName[id]} (az ${sk.az.toFixed(0)}°, el ${sk.el.toFixed(0)}°)`);
+        });
+        m.readout.textContent = here.length ? "Above the mask now: " + here.join(", ") : "No satellite above the mask now";
+      }
+    };
+  }
+
+  function elevationView(host) {
     const expect = { POGO: [11, 14], BOSS: [2, 4], HULA: [2, 4] }, W = 360, H = 230, L = 34, Bm = 24;
     const wrap = h("div", { class: "grid cols3" });
     for (const s of P.stations) {
@@ -170,7 +223,7 @@
         h("div", { class: "note " + (inRange ? "ok" : "warn") }, `Expected ${lo}–${hi} per satellite per day: ${inRange ? "within range" : "outside range"}`)));
     }
     host.append(wrap, h("div", { class: "legend" }, P.satIds.map((id, k) => h("span", {}, h("i", { style: `background:var(--sat${k})` }), P.satName[id]))));
-    host.append(h("p", { class: "note" }, "The polar sky plot (azimuth against elevation) needs per-pass tracks that bundle.json does not carry; it is not built yet. POGO at 76.5° N sees the polar orbiters on most orbits, so it is the high-capacity site."));
+    host.append(h("p", { class: "note" }, "POGO at 76.5° N sees the polar orbiters on most orbits, so it is the high-capacity site; BOSS and HULA are scarce and contested."));
   }
 
   // ================================================================================================
@@ -587,7 +640,7 @@
   const add = (short, title, mount, clock, verified) => P.scenes.push({ short, title, mount: wrapFn(mount), clock: !!clock, verified });
   add("Overview", "Overview and problem framing", overview);
   add("Map", "Ground tracks and visibility circles", mapScene, true);
-  add("Passes", "Passes per station", passesScene);
+  add("Passes", "Passes per station: sky plot and elevation", passesScene, true);
   add("Contention", "Contention on each antenna", contentionScene, true);
   add("Algorithms", "Algorithm step-through", algorithmScene);
   add("S2 outage", "S2 — station outage and replan", outageScene, true);

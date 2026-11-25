@@ -30,7 +30,7 @@ import tempfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from skyfield.api import Loader  # noqa: E402
+from skyfield.api import Loader, wgs84  # noqa: E402
 
 from src import config, passes as passmod, report, scheduler  # noqa: E402
 from src.model import EARLIEST_START, PRIORITY_WEIGHTED, Params, Pass, Request, Station  # noqa: E402
@@ -133,7 +133,7 @@ def main(argv=None):
     base_run = config.load_run(a.config)
     stations = config.load_stations(a.config)
     ts = Loader(os.path.join(ROOT, "data")).timescale()
-    sets, cases = {}, []
+    sets, cases, sky = {}, [], []
     for sat_set in SETS:
         run_cfg = dict(base_run, satellite_set=sat_set)
         records, _ = config.load_satellite_records(a.config, run_cfg)
@@ -155,6 +155,15 @@ def main(argv=None):
                                       "scenario": scen, **digest(out[scen])})
             print(f"{sat_set} mask {mask}: {len(psl)} passes", file=sys.stderr)
         sets[sat_set] = entry
+        if sat_set == "real":      # azimuth/elevation from skyfield for the polar sky plot test (psl = default passes)
+            for st in stations:
+                mine = sorted((p for p in psl if p.station_id == st.id), key=lambda p: (p.max_el_deg, p.aos))
+                for p in (mine[-1], mine[0]):            # the highest and the lowest pass at this station
+                    topos = wgs84.latlon(st.lat_deg, st.lon_deg, elevation_m=st.alt_m)
+                    epochs = sorted(set(list(range(p.aos, p.los + 1, 60)) + [p.los]))
+                    alt, az, _ = (sats[p.sat_id] - topos).at(passmod._times(ts, epochs)).altaz()
+                    sky.append({"sat_id": p.sat_id, "station_id": st.id, "aos": p.aos, "los": p.los, "max_el_deg": p.max_el_deg,
+                                "samples": [[e, round(float(a), 3), round(float(l), 3)] for e, a, l in zip(epochs, az.degrees, alt.degrees)]})
 
     rng = random.Random(FUZZ_SEED)
     fuzz = []
@@ -172,7 +181,7 @@ def main(argv=None):
            "horizon": {"start": config.build_params(base_run).horizon_start, "seconds": 86400},
            "stations": [{"id": s.id, "turnaround_s": s.turnaround_s} for s in stations],
            "scenarios": {"S2": {"outage_station": p2.outage_station, "outage_t0": p2.outage_t0}, "S3": {"anomaly_t": p3.anomaly_t}},
-           "sets": sets, "cases": cases, "fuzz": fuzz}
+           "sets": sets, "cases": cases, "fuzz": fuzz, "sky": sky}
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, "w") as f:
         json.dump(doc, f, sort_keys=True, separators=(",", ":"))

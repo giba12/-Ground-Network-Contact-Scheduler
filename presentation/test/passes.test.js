@@ -62,6 +62,32 @@ for (const set of ["real", "generated"]) {
   }
 }
 
+test("azimuth and elevation (polar sky plot) agree with skyfield along the highest and lowest pass at each station", (t) => {
+  assert.ok(golden.sky.length >= 6);
+  let worstAz = 0, worstEl = 0, n = 0;
+  for (const p of golden.sky) {
+    const st = stations.find((s) => s.id === p.station_id), track = tracks.real[p.sat_id];
+    for (const [sec, az, el] of p.samples) {
+      const s = BP.skyAt(track, BP.stationFrame(st), sec - START);
+      const dAz = Math.abs(((s.az - az + 540) % 360) - 180);            // wrap-safe angular difference
+      worstAz = Math.max(worstAz, dAz); worstEl = Math.max(worstEl, Math.abs(s.el - el)); n++;
+    }
+  }
+  t.diagnostic(`${n} samples on ${golden.sky.length} passes: worst azimuth difference ${worstAz.toFixed(3)} deg, worst elevation difference ${worstEl.toFixed(3)} deg`);
+  // Generous bounds (a plot pixel is about 0.5 degree of azimuth); the measured differences are printed above.
+  assert.ok(worstAz < 0.5, `azimuth off by ${worstAz} deg`);
+  assert.ok(worstEl < 0.1, `elevation off by ${worstEl} deg`);
+});
+
+test("sky geometry: due north, east, south and west at the horizon", () => {
+  const st = { lat_deg: 0, lon_deg: 0, alt_m: 0 }, f = BP.stationFrame(st);
+  const at = (lat, lon) => BP.skyAt(Float64Array.from(BP.ecef(lat, lon, 400)), f, 0);
+  assert.ok(Math.abs(at(8, 0).az - 0) < 0.5 || Math.abs(at(8, 0).az - 360) < 0.5);
+  assert.ok(Math.abs(at(0, 8).az - 90) < 0.5);
+  assert.ok(Math.abs(at(-8, 0).az - 180) < 0.5);
+  assert.ok(Math.abs(at(0, -8).az - 270) < 0.5);
+});
+
 test("geometry: a satellite straight overhead is at 90 degrees, one on the far side is below the horizon", () => {
   const st = { lat_deg: 40, lon_deg: -100, alt_m: 0 };
   const over = BP.ecef(40, -100, 500), far = BP.ecef(-40, 80, 500);

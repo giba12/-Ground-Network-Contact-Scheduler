@@ -69,6 +69,31 @@
     return out;
   }
 
+  /** Local frame at a station: position and the geodetic up, east and north unit vectors. */
+  function stationFrame(st) {
+    const phi = st.lat_deg * D, lam = st.lon_deg * D;
+    return { p: ecef(st.lat_deg, st.lon_deg, st.alt_m / 1000),
+      up: [Math.cos(phi) * Math.cos(lam), Math.cos(phi) * Math.sin(lam), Math.sin(phi)],
+      east: [-Math.sin(lam), Math.cos(lam), 0], north: [-Math.sin(phi) * Math.cos(lam), -Math.sin(phi) * Math.sin(lam), Math.cos(phi)] };
+  }
+
+  /** Azimuth (deg clockwise from north, 0 to 360) and elevation (deg) of the track at whole second i. */
+  function skyAt(track, frame, i) {
+    const dx = track[3 * i] - frame.p[0], dy = track[3 * i + 1] - frame.p[1], dz = track[3 * i + 2] - frame.p[2];
+    const dot = (v) => dx * v[0] + dy * v[1] + dz * v[2], r = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    let az = Math.atan2(dot(frame.east), dot(frame.north)) / D;
+    if (az < 0) az += 360;
+    return { az, el: Math.asin(dot(frame.up) / r) / D };
+  }
+
+  /** [[t, az, el], ...] for seconds from..to (inclusive, offsets from the horizon start), every stepS seconds and at `to`. */
+  function skyPath(track, st, from, to, stepS) {
+    const frame = stationFrame(st), out = [];
+    for (let i = from; i <= to; i += stepS) { const s = skyAt(track, frame, i); out.push([i, s.az, s.el]); }
+    if ((to - from) % stepS) { const s = skyAt(track, frame, to); out.push([to, s.az, s.el]); }
+    return out;
+  }
+
   /** Runs of whole seconds with elevation >= mask. A one-second run is dropped, as in the Python passes. */
   function findPasses(series, mask, start, satId, stationId) {
     const out = [], n = series.length;
@@ -102,5 +127,5 @@
     return out;
   }
 
-  return { ecef, buildTrack, elevationSeries, findPasses, computePasses };
+  return { ecef, buildTrack, elevationSeries, stationFrame, skyAt, skyPath, findPasses, computePasses };
 });

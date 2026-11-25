@@ -106,7 +106,7 @@ python3 -m http.server 8000 --directory presentation     # then open http://loca
 |---|---|
 | 1 Overview | The problem, the inputs, and what this page is and is not |
 | 2 Map | Ground tracks, station visibility circles (radius from mask and altitude), live satellite positions, approximate day/night |
-| 3 Passes | Every pass as time against maximum elevation, passes per day against the expected range |
+| 3 Passes | A polar sky plot per station (azimuth against elevation, with the mask ring and live satellite positions) or every pass as time against maximum elevation (`?passes=elev#3`); passes per day against the expected range |
 | 4 Contention | One Gantt row per antenna: passes, contacts, turnaround, overlapping passes |
 | 5 Algorithms | The decision log replayed one event at a time, earliest-start and priority-weighted side by side |
 | 6 S2 outage | Frozen, moved and lost contacts, and the replan time against the 10 s limit |
@@ -122,7 +122,12 @@ set, byte-identical on every run), `ephemeris_generated.json` (30 s positions of
 tool) and the Natural Earth 110m coastline (public domain, see `data/MANIFEST.md`). `timing.json` is a
 wall-clock measurement and changes with every run.
 
-Not built yet: the polar sky plot and the terrain mask.
+The sky-plot arcs come from the same browser geometry as the what-if mode (stored 30 s SGP4 positions,
+interpolated); against skyfield, azimuth differs by 0.011° and elevation by 0.002° at worst on the six passes
+tested (`presentation/test/passes.test.js`, fixture from `tools/make_golden.py`). The pass times are Python's.
+
+Not built yet: the terrain mask, a stretch goal in the brief that replaces the flat mask. It changes SCH-001, so
+it needs a recorded requirement change first, and it needs a DEM download.
 
 ### What-if mode (scene 11, not verified)
 
@@ -218,7 +223,7 @@ Not done yet:
 - The Papyrus BDD and activity diagrams (SVG export).
 - The hours log (`notes/hours.csv`).
 - The requirements are drafts awaiting your approval; they are only frozen once approved.
-- The presentation's polar sky plot and terrain mask. The presentation (verified scenes 1–10 and the what-if
+- The presentation's terrain mask (stretch goal). The presentation (verified scenes 1–10 and the what-if
   scene 11) has only been checked in headless Edge, not by a person clicking through it or in other browsers; the
   what-if controls were exercised through URL presets, not by dragging sliders.
 - The what-if mode uses the SGP4 positions stored by Python, not satellite.js, so a new satellite set needs
