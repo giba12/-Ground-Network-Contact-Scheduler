@@ -55,7 +55,8 @@ for the DE421 ephemeris, which the scheduler itself does not use).
 
 ## Run
 
-One command runs the tests, builds the RVTM, then runs all three scenarios:
+One command runs the tests, builds the RVTM, runs all three scenarios, runs the 144-point parameter grid and
+copies the data the presentation reads:
 
 ```bash
 python run_all.py
@@ -90,6 +91,38 @@ plan CSVs, `bundle.json`).
 
 `out/`, `results.xml` and `data/*.bsp` are git-ignored; regenerate them with `python run_all.py`.
 
+## Presentation (verified mode)
+
+An interactive, dependency-free web page in `presentation/` replays the verified results: ten scenes,
+stepped with the arrow keys (or 1–0), with a shared clock for the map and the Gantt charts. Every scene carries
+the notional / self-directed labels. Browsers block data loading from `file://`, so serve the folder:
+
+```bash
+python3 -m http.server 8000 --directory presentation     # then open http://localhost:8000
+```
+
+| Scene | Shows |
+|---|---|
+| 1 Overview | The problem, the inputs, and what this page is and is not |
+| 2 Map | Ground tracks, station visibility circles (radius from mask and altitude), live satellite positions, approximate day/night |
+| 3 Passes | Every pass as time against maximum elevation, passes per day against the expected range |
+| 4 Contention | One Gantt row per antenna: passes, contacts, turnaround, overlapping passes |
+| 5 Algorithms | The decision log replayed one event at a time, earliest-start and priority-weighted side by side |
+| 6 S2 outage | Frozen, moved and lost contacts, and the replan time against the 10 s limit |
+| 7 S3 anomaly | The preemption chain and the contacts that changed |
+| 8 Metrics | Fulfilment, utilization against the 70 % GAO line, preemptions, cross-checked against the Python metrics |
+| 9 Sensitivity | Fulfilment against mask and turnaround over the 144-run grid |
+| 10 V&V | The generated RVTM |
+
+Data: `presentation/data/` holds `bundle.json` and `timing.json` (copied from `out/`), `grid.json`
+(`tools/run_grid.py`: mask {0, 5, 10, 15°} × turnaround {60, 120, 300 s} × algorithm × scenario × satellite
+set, byte-identical on every run) and the Natural Earth 110m coastline (public domain, see
+`data/MANIFEST.md`). `timing.json` is a wall-clock measurement and changes with every run.
+
+Not built yet: the what-if mode (a JavaScript port of the scheduler with continuous parameters, station moves
+and the golden-file equivalence test), the polar sky plot, the request-load and station-latitude sensitivity,
+and the terrain mask. In verified mode only the default configuration and the grid points exist.
+
 ## Results summary
 
 From the run that produced the current RVTM (priority-weighted algorithm, real satellite set):
@@ -120,10 +153,11 @@ model/      papyrus_spec.md (SysML content to draw; the exported SVGs are not ye
 config/     run.yaml stations.yaml requests.yaml satellites_real.json satellites_generated.yaml
 src/        model.py config.py passes.py scheduler.py report.py cli.py
 tests/      test_SCH_001_*.py … test_SCH_010_*.py, conftest.py, synth.py
-tools/      fetch_ephemeris.py fetch_gp.py freeze_sats.py make_generated_sats.py gen_requests.py make_rvtm.py compare_algorithms.py
+tools/      fetch_ephemeris.py fetch_gp.py freeze_sats.py make_generated_sats.py gen_requests.py make_rvtm.py compare_algorithms.py run_grid.py
 data/       de421.bsp, CelesTrak snapshot, MANIFEST.md
 trace/      rvtm.csv, evidence/
 out/        generated plans and bundle.json
+presentation/ index.html core.js scenes.js style.css data/   (verified-mode presentation)
 notes/      hours.csv
 ```
 
@@ -137,6 +171,8 @@ Not done yet:
 - The Papyrus BDD and activity diagrams (SVG export).
 - The hours log (`notes/hours.csv`).
 - The requirements are drafts awaiting your approval; they are only frozen once approved.
-- The interactive presentation extension (`presentation/`), which is built after Mini A on its own budget.
+- The presentation's what-if mode (JavaScript scheduler port and golden-file test), sky plot, request-load and
+  station-latitude sensitivity. The verified-mode presentation (10 scenes) is built but has only been checked
+  in headless Edge, not by a person clicking through it or in other browsers.
 
 Out of scope: RF link budget, antenna slew dynamics, command content, telemetry processing and operator data.
