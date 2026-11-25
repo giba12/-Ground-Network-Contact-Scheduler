@@ -223,22 +223,28 @@ cycle (S1). A sketch of the construction in five steps:
 
 1. **Choose the scope: one cycle, one scenario.** S1 is the base case. S2 and S3 reuse the same loop and add a
    freeze step, so draw S1 first. *Why:* one diagram per cycle stays readable.
-2. **Draw swimlanes (partitions) for the BDD blocks.** Scheduler, Propagator, RequestQueue, PlanReport.
-   *Why:* every action is then owned by exactly one block, which links the two diagrams. An action with no
-   obvious lane is a sign that a block is missing.
+2. **Draw swimlanes (partitions) for the BDD blocks.** Orchestrator, Propagator, RequestQueue, Scheduler,
+   PlanReport. *Why:* every action is then owned by exactly one block, which links the two diagrams. An action
+   with no obvious lane is a sign that a block is missing. Here it was: *Load config* belongs to `cli.py`,
+   which is the `Orchestrator` block from Step 6. (Note that `schedule()` sorts the requests itself, so the
+   `RequestQueue` lane is a modelling choice.)
 3. **Add the main flow.** Initial node → *Load config* → *Compute passes* (Propagator) → *Order requests*
    (RequestQueue) → loop → *Compute metrics* → *Write plan.csv and bundle.json* → Activity final. *Why:* the
    happy path first, so that the exceptions have something to hang on.
-4. **Add the decisions inside the loop.** *Slot found?* If yes, place it. If no, ask *priority-weighted and a
-   strictly lower-priority contact blocks the slot?* If yes, preempt and queue the displaced request. If no,
-   reject with a reason code. *Why:* every guard must be answerable with yes or no, and the guards must cover
+4. **Add the decisions inside the loop.** *Slot found?* If yes, place it. If no, ask *priority-weighted, and a
+   slot exists once some conflicting contacts are removed, and every one of them is strictly lower priority
+   and not frozen?* If yes, preempt the slot with the fewest victims and queue them. If no, reject with a
+   reason code from a ladder of decisions (`ANTENNA_CONFLICT`, `STATION_OUTAGE`, `PASS_TOO_SHORT`,
+   `NO_PASS_IN_WINDOW`). *Why:* every guard must be answerable with yes or no, and the guards must cover
    all cases. This is where DD-3 ("strictly lower priority") lives in the model.
 5. **Mark the log events as notes or output pins.** `considered`, `placed`, `rejected`, `preempted`,
    `re-placed`. *Why:* the decision log is a stated stakeholder need (network scheduler), so the diagram
    should show where each log entry is produced.
 
 Check for **flow completeness**: every decision has an exit for every guard, every path ends at the final
-node, and the retry queue (step 5 of the spec) is drawn as its own loop.
+node, and the retry queue is drawn **inside** the per-request loop. In `scheduler.py`, `drain()` runs after
+every request, so displaced requests are re-placed before the next request is considered. Drawing the retry as
+one step after the loop would put the log events in the wrong order.
 
 ---
 

@@ -67,21 +67,33 @@ Relationships. Every line must be true of the code (see `docs/` and `src/`):
 
 ## 2. Activity diagram: one scheduling cycle
 
-Swimlanes: Scheduler, Propagator, RequestQueue, PlanReport.
+Swimlanes: Orchestrator, Propagator, RequestQueue, Scheduler, PlanReport. `Orchestrator` is the sixth block
+(the code's `src/cli.py`); without it, **Load config** has no owner. In the code, `schedule()` does the sorting
+itself, so keeping a `RequestQueue` lane for **Order requests** is a modelling choice, not a description of
+`src/scheduler.py`.
 
-1. Initial node → **Load config** (run.yaml, stations, satellites, requests).
+1. Orchestrator: initial node → **Load config** (run.yaml, stations, satellites, requests).
 2. Propagator: **Compute passes** (round AOS up, LOS down, to whole seconds).
 3. RequestQueue: **Order requests** by the selected algorithm (DD-2).
-4. Loop for each request in order:
+4. Loop for each request in order (the retry in 4.5 is **inside** the loop, as `schedule()` calls `drain()`
+   after every request):
    1. Scheduler: **Log `considered`**.
-   2. **Find free slot** among candidate passes (respecting turnaround).
+   2. **Find free slot**: the earliest (start, `station_id`) among candidate passes long enough for the
+      request, respecting turnaround on both sides.
    3. Decision *slot found?*
       - Yes → **Place contact**, log `placed`.
-      - No → decision *algorithm = priority-weighted and a strictly lower-priority contact blocks a slot?*
-        - Yes → **Preempt** (log `preempted`), **Place contact** (log `placed`), put the displaced request in the retry queue.
-        - No → **Reject**, log `rejected` with a reason code.
-5. Retry queue: for each displaced request, **find another slot**: placed again (log `re-placed`) or rejected
-   (log `rejected`, reason `PREEMPTED`).
+      - No → decision *algorithm is priority-weighted, and a slot exists once some conflicting contacts are
+        removed, and **every** conflicting contact is strictly lower priority and not frozen?*
+        - Yes → choose the slot that displaces the fewest contacts (then earliest start, then `station_id`).
+          For each displaced contact, log `preempted` and add its request to the retry queue. **Place
+          contact**, log `placed`.
+        - No → **Reject**, log `rejected` with the reason code from the ladder below.
+   4. Reason-code ladder (a chain of decisions that always ends in one code): `ANTENNA_CONFLICT` if some usable
+      pass was long enough; else `STATION_OUTAGE` if only a failed station's passes were long enough; else
+      `PASS_TOO_SHORT` if any pass overlapped the window; else `NO_PASS_IN_WINDOW`.
+   5. Retry queue (runs after every request, not once at the end): take displaced requests in (priority,
+      `req_id`) order and **find another slot**: placed again (log `re-placed`) or rejected (log `rejected`,
+      reason `PREEMPTED`). Then return to the top of the loop.
 6. PlanReport: **Compute metrics** (fulfilled %, utilization, preemption count, unfulfilled with reasons).
 7. PlanReport: **Write `plan.csv` and `bundle.json`** → Activity final.
 
@@ -95,14 +107,14 @@ flowchart TD
   D -- yes --> E[Log considered / find free slot]
   E --> F{Slot found?}
   F -- yes --> G[Place, log placed]
-  F -- no --> H{Lower-priority blocker and priority-weighted?}
+  F -- no --> H{Priority-weighted and all blockers<br/>strictly lower priority and not frozen?}
   H -- yes --> I[Preempt, place, queue displaced]
   H -- no --> J[Reject with reason code]
-  G --> D
-  I --> D
-  J --> D
-  D -- no --> K[Re-place displaced requests]
-  K --> L[Compute metrics]
+  G --> K[Re-place displaced requests]
+  I --> K
+  J --> K
+  K --> D
+  D -- no --> L[Compute metrics]
   L --> M[Write plan.csv and bundle.json]
 ```
 
@@ -110,7 +122,7 @@ flowchart TD
 
 1. Open the project you created in Phase 0 (SysML 1.6). Create a package `ContactScheduler`.
 2. Add a Block Definition Diagram; create the five blocks and the data types above, then add the associations.
-3. Add an Activity under `Scheduler` named `ScheduleOneCycle`, create the four partitions (swimlanes), then the
+3. Add an Activity under `Scheduler` named `ScheduleOneCycle`, create the five partitions (swimlanes), then the
    actions, decisions and flows above.
 4. Export each diagram to SVG (right-click diagram → Export, or File → Export) into `model/`.
 5. Add the label "Notional system · self-directed practice" as a comment or text box on each diagram.
