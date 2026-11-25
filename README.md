@@ -119,9 +119,29 @@ Data: `presentation/data/` holds `bundle.json` and `timing.json` (copied from `o
 set, byte-identical on every run) and the Natural Earth 110m coastline (public domain, see
 `data/MANIFEST.md`). `timing.json` is a wall-clock measurement and changes with every run.
 
-Not built yet: the what-if mode (a JavaScript port of the scheduler with continuous parameters, station moves
-and the golden-file equivalence test), the polar sky plot, the request-load and station-latitude sensitivity,
-and the terrain mask. In verified mode only the default configuration and the grid points exist.
+Not built yet: the what-if mode itself (continuous parameters and station moves in the browser), the polar sky
+plot, the request-load and station-latitude sensitivity, and the terrain mask. In verified mode only the default
+configuration and the grid points exist.
+
+### JavaScript scheduler port
+
+`presentation/scheduler.js` is a line-for-line port of `src/scheduler.py` (`schedule`, `replan`, `insert`, plus
+`planCsv` and `metrics`). It is pure and uses integer seconds only, so the plan does not depend on input order.
+It is not yet wired into the page: the what-if mode also needs passes computed in the browser (satellite.js),
+which is not built.
+
+The port is tested for byte-identical output with Python (the brief's golden-file test):
+
+```bash
+python tools/make_golden.py                       # Python scheduler -> presentation/test/golden.json
+node --test presentation/test/scheduler.test.js   # Node 18+, no dependencies
+```
+
+`golden.json` holds the scheduler inputs and SHA-256 hashes of the Python outputs (plan CSV bytes, decision log,
+unfulfilled list) for all 144 grid points, the default configuration of both satellite sets, and 80 seeded
+randomized cases that exercise preemption, outage and re-placement far more than the real data does (the real S1
+plan has no preemptions). The test also has known-answer tests that mirror the Python ones, boundary tests at
+exactly t₀ and t_a, and a cross-check of the metrics against `bundle.json`. Any difference blocks the what-if mode.
 
 ## Results summary
 
@@ -153,11 +173,11 @@ model/      papyrus_spec.md (SysML content to draw; the exported SVGs are not ye
 config/     run.yaml stations.yaml requests.yaml satellites_real.json satellites_generated.yaml
 src/        model.py config.py passes.py scheduler.py report.py cli.py
 tests/      test_SCH_001_*.py … test_SCH_010_*.py, conftest.py, synth.py
-tools/      fetch_ephemeris.py fetch_gp.py freeze_sats.py make_generated_sats.py gen_requests.py make_rvtm.py compare_algorithms.py run_grid.py
+tools/      fetch_ephemeris.py fetch_gp.py freeze_sats.py make_generated_sats.py gen_requests.py make_rvtm.py compare_algorithms.py run_grid.py make_golden.py
 data/       de421.bsp, CelesTrak snapshot, MANIFEST.md
 trace/      rvtm.csv, evidence/
 out/        generated plans and bundle.json
-presentation/ index.html core.js scenes.js style.css data/   (verified-mode presentation)
+presentation/ index.html core.js scenes.js style.css scheduler.js data/ test/   (presentation, JS scheduler port)
 notes/      hours.csv
 ```
 
@@ -171,8 +191,9 @@ Not done yet:
 - The Papyrus BDD and activity diagrams (SVG export).
 - The hours log (`notes/hours.csv`).
 - The requirements are drafts awaiting your approval; they are only frozen once approved.
-- The presentation's what-if mode (JavaScript scheduler port and golden-file test), sky plot, request-load and
-  station-latitude sensitivity. The verified-mode presentation (10 scenes) is built but has only been checked
-  in headless Edge, not by a person clicking through it or in other browsers.
+- The presentation's what-if mode (the JavaScript scheduler port exists and is tested, but needs satellite.js
+  for in-browser passes and a UI), the sky plot, and the request-load and station-latitude sensitivity. The
+  verified-mode presentation (10 scenes) is built but has only been checked in headless Edge, not by a person
+  clicking through it or in other browsers.
 
 Out of scope: RF link budget, antenna slew dynamics, command content, telemetry processing and operator data.

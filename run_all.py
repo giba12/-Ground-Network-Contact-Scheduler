@@ -14,7 +14,12 @@ steps = [
     ("rvtm", [sys.executable, "tools/make_rvtm.py"]),
     ("scenarios", [sys.executable, "-m", "src.cli", "all", "--config", "config", "--out", "out"]),
     ("grid", [sys.executable, "tools/run_grid.py"]),
+    ("golden", [sys.executable, "tools/make_golden.py"]),
 ]
+if shutil.which("node"):        # equivalence of the JavaScript port with Python (needs Node 18+)
+    steps.append(("js-port", ["node", "--test", "presentation/test/scheduler.test.js"]))
+else:
+    print("note: node not found; skipping the JavaScript port golden test (install Node 18+ to run it)")
 for name, cmd in steps:
     print("+", " ".join(cmd))
     rc = subprocess.call(cmd, cwd=HERE)
