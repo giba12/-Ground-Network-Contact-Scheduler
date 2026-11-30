@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 760" width="840" height="760" font-family="Arial, Helvetica, 'DejaVu Sans', sans-serif">
+<title>act [Activity] AssignReasonCode</title>
+<rect width="840" height="760" fill="#ffffff"/>
+<polyline points="280.0,74.0 280.0,114.5" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="280.0,175.5 280.0,226.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="294.0,240.0 500.0,240.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="280.0,254.0 280.0,311.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="294.0,325.0 500.0,325.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="280.0,339.0 280.0,396.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="294.0,410.0 500.0,410.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="280.0,424.0 280.0,483.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="700.0,240.0 760.0,240.0 760.0,580.0 454.0,580.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="700.0,325.0 760.0,325.0 760.0,580.0 454.0,580.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="700.0,410.0 760.0,410.0 760.0,580.0 454.0,580.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="280.0,517.0 280.0,580.0 426.0,580.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="440.0,594.0 440.0,628.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="440.0,662.0 440.0,693.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<circle cx="280.0" cy="65.0" r="9" fill="#1f2937" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="155.0" y="114.5" width="250.0" height="61.0" rx="13" fill="#eaf2ff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="280.0" y="134.0" font-size="11" text-anchor="middle" fill="#1f2937">For each pass of the satellite:</text>
+<text x="280.0" y="149.0" font-size="11" text-anchor="middle" fill="#1f2937">overlap = min(los, window_end)</text>
+<text x="280.0" y="164.0" font-size="11" text-anchor="middle" fill="#1f2937">− max(aos, window_start, t_min)</text>
+<polygon points="280.0,226.0 294.0,240.0 280.0,254.0 266.0,240.0" fill="#fdf0cc" stroke="#1f2937" stroke-width="1.2"/>
+<rect x="500.0" y="223.0" width="200.0" height="34.0" rx="13" fill="#fde4e4" stroke="#1f2937" stroke-width="1.3"/>
+<text x="600.0" y="244.0" font-size="11" text-anchor="middle" fill="#1f2937">ANTENNA_CONFLICT</text>
+<polygon points="280.0,311.0 294.0,325.0 280.0,339.0 266.0,325.0" fill="#fdf0cc" stroke="#1f2937" stroke-width="1.2"/>
+<rect x="500.0" y="308.0" width="200.0" height="34.0" rx="13" fill="#fde4e4" stroke="#1f2937" stroke-width="1.3"/>
+<text x="600.0" y="329.0" font-size="11" text-anchor="middle" fill="#1f2937">STATION_OUTAGE</text>
+<polygon points="280.0,396.0 294.0,410.0 280.0,424.0 266.0,410.0" fill="#fdf0cc" stroke="#1f2937" stroke-width="1.2"/>
+<rect x="500.0" y="393.0" width="200.0" height="34.0" rx="13" fill="#fde4e4" stroke="#1f2937" stroke-width="1.3"/>
+<text x="600.0" y="414.0" font-size="11" text-anchor="middle" fill="#1f2937">PASS_TOO_SHORT</text>
+<rect x="180.0" y="483.0" width="200.0" height="34.0" rx="13" fill="#fde4e4" stroke="#1f2937" stroke-width="1.3"/>
+<text x="280.0" y="504.0" font-size="11" text-anchor="middle" fill="#1f2937">NO_PASS_IN_WINDOW</text>
+<polygon points="440.0,566.0 454.0,580.0 440.0,594.0 426.0,580.0" fill="#fdf0cc" stroke="#1f2937" stroke-width="1.2"/>
+<rect x="330.0" y="628.0" width="220.0" height="34.0" rx="13" fill="#eaf2ff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="440.0" y="649.0" font-size="11" text-anchor="middle" fill="#1f2937">Return the one reason code</text>
+<circle cx="440.0" cy="705.0" r="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<circle cx="440.0" cy="705.0" r="6.5" fill="#1f2937" stroke="#1f2937" stroke-width="1.3"/>
+<polygon points="480.0,55.0 810.0,55.0 820.0,65.0 820.0,114.0 480.0,114.0" fill="#fffbea" stroke="#1f2937" stroke-width="1.2"/>
+<line x1="810.0" y1="55.0" x2="810.0" y2="65.0" stroke="#1f2937" stroke-width="1.2"/>
+<line x1="810.0" y1="65.0" x2="820.0" y2="65.0" stroke="#1f2937" stroke-width="1.2"/>
+<text x="488.0" y="73.0" font-size="10.5" text-anchor="start" fill="#1f2937">'Lost' passes are those of the failed station.</text>
+<text x="488.0" y="88.0" font-size="10.5" text-anchor="start" fill="#1f2937">The ladder always ends in exactly one code</text>
+<text x="488.0" y="103.0" font-size="10.5" text-anchor="start" fill="#1f2937">(supports SCH-007).</text>
+<polyline points="275.5,104.5 280.0,114.5 284.5,104.5" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="275.5,216.0 280.0,226.0 284.5,216.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="490.0,244.5 500.0,240.0 490.0,235.5" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="275.5,301.0 280.0,311.0 284.5,301.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="490.0,329.5 500.0,325.0 490.0,320.5" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="275.5,386.0 280.0,396.0 284.5,386.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="490.0,414.5 500.0,410.0 490.0,405.5" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="275.5,473.0 280.0,483.0 284.5,473.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="464.0,575.5 454.0,580.0 464.0,584.5" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="464.0,575.5 454.0,580.0 464.0,584.5" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="464.0,575.5 454.0,580.0 464.0,584.5" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="416.0,584.5 426.0,580.0 416.0,575.5" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="435.5,618.0 440.0,628.0 444.5,618.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="435.5,683.0 440.0,693.0 444.5,683.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<rect x="80.2" y="233.5" width="179.8" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="258.0" y="244.0" font-size="10.5" text-anchor="end" fill="#1f2937">usable pass with overlap ≥ min?</text>
+<rect x="373.8" y="222.5" width="32.4" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="390.0" y="233.0" font-size="10.5" text-anchor="middle" fill="#1f2937">[yes]</text>
+<rect x="286.0" y="278.5" width="26.7" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="288.0" y="289.0" font-size="10.5" text-anchor="start" fill="#1f2937">[no]</text>
+<rect x="91.6" y="318.5" width="168.4" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="258.0" y="329.0" font-size="10.5" text-anchor="end" fill="#1f2937">lost pass with overlap ≥ min?</text>
+<rect x="373.8" y="307.5" width="32.4" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="390.0" y="318.0" font-size="10.5" text-anchor="middle" fill="#1f2937">[yes]</text>
+<rect x="286.0" y="363.5" width="26.7" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="288.0" y="374.0" font-size="10.5" text-anchor="start" fill="#1f2937">[no]</text>
+<rect x="108.6" y="403.5" width="151.4" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="258.0" y="414.0" font-size="10.5" text-anchor="end" fill="#1f2937">any pass with overlap &gt; 0?</text>
+<rect x="373.8" y="392.5" width="32.4" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="390.0" y="403.0" font-size="10.5" text-anchor="middle" fill="#1f2937">[yes]</text>
+<rect x="286.0" y="439.5" width="26.7" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="288.0" y="450.0" font-size="10.5" text-anchor="start" fill="#1f2937">[no]</text>
+<rect x="8" y="8" width="824" height="744" fill="none" stroke="#1f2937" stroke-width="1.4"/>
+<polygon points="8,8 278.0,8 278.0,24 266.0,36 8,36" fill="#ffffff" stroke="#1f2937" stroke-width="1.4"/>
+<text x="16" y="27" font-size="12.5" font-weight="bold" fill="#1f2937">act [Activity] AssignReasonCode</text>
+<text x="18" y="742" font-size="10" font-style="italic" fill="#1f2937">Notional system · self-directed practice. Station coordinates are public reference data (CR-01). Script-drawn by model/gen_sysml.py, not a Papyrus export.</text>
+</svg>

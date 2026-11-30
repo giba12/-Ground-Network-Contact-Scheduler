@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 950" width="880" height="950" font-family="Arial, Helvetica, 'DejaVu Sans', sans-serif">
+<title>act [Activity] ReplanAfterOutage (S2)</title>
+<rect width="880" height="950" fill="#ffffff"/>
+<rect x="80.0" y="240.0" width="720.0" height="360.0" rx="14" fill="none" stroke="#1f2937" stroke-width="1.3" stroke-dasharray="6,4"/>
+<text x="92.0" y="258.0" font-size="11" text-anchor="start" fill="#1f2937" font-style="italic">«iterative»  for each S1 contact</text>
+<polyline points="420.0,74.0 420.0,102.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="420.0,148.0 420.0,177.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="420.0,223.0 420.0,281.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="434.0,295.0 660.0,295.0 660.0,352.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="406.0,295.0 220.0,295.0 220.0,358.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="220.0,392.0 220.0,431.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="220.0,459.0 220.0,498.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="234.0,445.0 420.0,445.0 420.0,551.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="220.0,532.0 220.0,565.0 406.0,565.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="660.0,398.0 660.0,565.0 434.0,565.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="420.0,579.0 420.0,628.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="420.0,662.0 420.0,697.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="420.0,743.0 420.0,783.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="420.0,817.0 420.0,858.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<circle cx="420.0" cy="65.0" r="9" fill="#1f2937" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="290.0" y="102.0" width="260.0" height="46.0" rx="13" fill="#eaf2ff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="420.0" y="121.5" font-size="11" text-anchor="middle" fill="#1f2937">Split passes into healthy</text>
+<text x="420.0" y="136.5" font-size="11" text-anchor="middle" fill="#1f2937">and lost (failed station)</text>
+<rect x="290.0" y="177.0" width="260.0" height="46.0" rx="13" fill="#eaf2ff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="420.0" y="196.5" font-size="11" text-anchor="middle" fill="#1f2937">Continue the S1 log; keep reasons</text>
+<text x="420.0" y="211.5" font-size="11" text-anchor="middle" fill="#1f2937">of already unfulfilled requests</text>
+<polygon points="420.0,281.0 434.0,295.0 420.0,309.0 406.0,295.0" fill="#fdf0cc" stroke="#1f2937" stroke-width="1.2"/>
+<rect x="575.0" y="352.0" width="170.0" height="46.0" rx="13" fill="#eaf2ff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="660.0" y="371.5" font-size="11" text-anchor="middle" fill="#1f2937">Add to 'affected'</text>
+<text x="660.0" y="386.5" font-size="11" text-anchor="middle" fill="#1f2937">(not kept)</text>
+<rect x="135.0" y="358.0" width="170.0" height="34.0" rx="13" fill="#eaf2ff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="220.0" y="379.0" font-size="11" text-anchor="middle" fill="#1f2937">Keep the contact</text>
+<polygon points="220.0,431.0 234.0,445.0 220.0,459.0 206.0,445.0" fill="#fdf0cc" stroke="#1f2937" stroke-width="1.2"/>
+<rect x="135.0" y="498.0" width="170.0" height="34.0" rx="13" fill="#eaf2ff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="220.0" y="519.0" font-size="11" text-anchor="middle" fill="#1f2937">Freeze (executed)</text>
+<polygon points="420.0,551.0 434.0,565.0 420.0,579.0 406.0,565.0" fill="#fdf0cc" stroke="#1f2937" stroke-width="1.2"/>
+<rect x="290.0" y="628.0" width="260.0" height="34.0" rx="13" fill="#eaf2ff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="420.0" y="649.0" font-size="11" text-anchor="middle" fill="#1f2937">Sort affected by (priority, req_id)</text>
+<rect x="290.0" y="697.0" width="260.0" height="46.0" rx="13" fill="#eaf2ff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="420.0" y="716.5" font-size="11" text-anchor="middle" fill="#1f2937">For each: log 'preempted' with reason</text>
+<text x="420.0" y="731.5" font-size="11" text-anchor="middle" fill="#1f2937">STATION_OUTAGE; queue it</text>
+<rect x="290.0" y="783.0" width="260.0" height="34.0" rx="13" fill="#eaf2ff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="414.0" y="804.0" font-size="11" text-anchor="middle" fill="#1f2937">Drain retry queue from t0</text>
+<line x1="536.0" y1="803.0" x2="536.0" y2="812.0" stroke="#1f2937" stroke-width="1.2"/>
+<line x1="530.0" y1="807.0" x2="542.0" y2="807.0" stroke="#1f2937" stroke-width="1.2"/>
+<line x1="530.0" y1="807.0" x2="530.0" y2="812.0" stroke="#1f2937" stroke-width="1.2"/>
+<line x1="542.0" y1="807.0" x2="542.0" y2="812.0" stroke="#1f2937" stroke-width="1.2"/>
+<circle cx="420.0" cy="870.0" r="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<circle cx="420.0" cy="870.0" r="6.5" fill="#1f2937" stroke="#1f2937" stroke-width="1.3"/>
+<polygon points="590.0,770.0 845.0,770.0 855.0,780.0 855.0,829.0 590.0,829.0" fill="#fffbea" stroke="#1f2937" stroke-width="1.2"/>
+<line x1="845.0" y1="770.0" x2="845.0" y2="780.0" stroke="#1f2937" stroke-width="1.2"/>
+<line x1="845.0" y1="780.0" x2="855.0" y2="780.0" stroke="#1f2937" stroke-width="1.2"/>
+<text x="598.0" y="788.0" font-size="10.5" text-anchor="start" fill="#1f2937">Previously unfulfilled requests</text>
+<text x="598.0" y="803.0" font-size="10.5" text-anchor="start" fill="#1f2937">are not retried. Must finish</text>
+<text x="598.0" y="818.0" font-size="10.5" text-anchor="start" fill="#1f2937">within 10 s (SCH-006).</text>
+<polyline points="415.5,92.0 420.0,102.0 424.5,92.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="415.5,167.0 420.0,177.0 424.5,167.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="415.5,271.0 420.0,281.0 424.5,271.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="655.5,342.0 660.0,352.0 664.5,342.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="215.5,348.0 220.0,358.0 224.5,348.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="215.5,421.0 220.0,431.0 224.5,421.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="215.5,488.0 220.0,498.0 224.5,488.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="415.5,541.0 420.0,551.0 424.5,541.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="396.0,569.5 406.0,565.0 396.0,560.5" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="444.0,560.5 434.0,565.0 444.0,569.5" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="415.5,618.0 420.0,628.0 424.5,618.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="415.5,687.0 420.0,697.0 424.5,687.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="415.5,773.0 420.0,783.0 424.5,773.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="415.5,848.0 420.0,858.0 424.5,848.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<text x="420.0" y="276.0" font-size="10.5" text-anchor="middle" fill="#1f2937"></text>
+<rect x="442.0" y="270.5" width="179.8" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="444.0" y="281.0" font-size="10.5" text-anchor="start" fill="#1f2937">on failed station and end &gt; t0?</text>
+<rect x="523.8" y="299.5" width="32.4" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="540.0" y="310.0" font-size="10.5" text-anchor="middle" fill="#1f2937">[yes]</text>
+<rect x="296.7" y="277.5" width="26.7" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="310.0" y="288.0" font-size="10.5" text-anchor="middle" fill="#1f2937">[no]</text>
+<rect x="133.6" y="438.5" width="66.4" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="198.0" y="449.0" font-size="10.5" text-anchor="end" fill="#1f2937">start &lt; t0?</text>
+<rect x="226.0" y="470.5" width="32.4" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="228.0" y="481.0" font-size="10.5" text-anchor="start" fill="#1f2937">[yes]</text>
+<rect x="296.7" y="427.5" width="26.7" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="310.0" y="438.0" font-size="10.5" text-anchor="middle" fill="#1f2937">[no]</text>
+<rect x="8" y="8" width="864" height="934" fill="none" stroke="#1f2937" stroke-width="1.4"/>
+<polygon points="8,8 326.0,8 326.0,24 314.0,36 8,36" fill="#ffffff" stroke="#1f2937" stroke-width="1.4"/>
+<text x="16" y="27" font-size="12.5" font-weight="bold" fill="#1f2937">act [Activity] ReplanAfterOutage (S2)</text>
+<text x="18" y="932" font-size="10" font-style="italic" fill="#1f2937">Notional system · self-directed practice. Station coordinates are public reference data (CR-01). Script-drawn by model/gen_sysml.py, not a Papyrus export.</text>
+</svg>
