@@ -19,6 +19,7 @@ const read = (...p) => JSON.parse(fs.readFileSync(path.join(__dirname, ...p), "u
 const golden = read("golden.json"), bundle = read("..", "data", "bundle.json"), gen = read("..", "data", "ephemeris_generated.json");
 const H = golden.horizon.seconds, START = golden.horizon.start, STEP = bundle.meta.ephemeris_step_s;
 const stations = bundle.meta.stations;
+const horizons = Object.fromEntries(Object.entries(read("..", "data", "horizons.json").stations).map(([id, h]) => [id, h.horizon_deg]));
 const eph = { real: bundle.ephemeris, generated: Object.fromEntries(gen.satellites.map((s) => [s.sat_id, s.tracks])) };
 const tracks = {};
 for (const k of Object.keys(eph)) tracks[k] = Object.fromEntries(Object.entries(eph[k]).map(([id, s]) => [id, BP.buildTrack(s, STEP, H)]));
@@ -28,7 +29,7 @@ const pyPasses = (set, key) => golden.sets[set].passes[key].map((a) => ({ sat_id
 
 function cfgFor(c) {
   const set = golden.sets[c.set], anom = mkReq(set.anomaly);
-  return { algorithm: c.algorithm, maskOverride: c.mask, turnaroundOverride: c.turnaround,
+  return { algorithm: c.algorithm, maskOverride: c.mask, turnaroundOverride: c.turnaround, horizons: golden.terrain_mask ? horizons : null,
     stations: stations.map((s) => Object.assign({}, s, { mask_deg: c.mask === null ? s.mask_deg : c.mask })),
     requests: set.requests.map(mkReq), outage: { station: golden.scenarios.S2.outage_station, t0: golden.scenarios.S2.outage_t0 },
     anomaly: { t: anom.window_start, sat_id: anom.sat_id, priority: anom.priority, min_duration_s: anom.min_duration_s, width_s: anom.window_end - anom.window_start } };

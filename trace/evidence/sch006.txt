@@ -1,1 +1,1 @@
-SCH-006: outage at POGO t0=1795413600; replan 2.70 ms (limit 10 s); contacts S1=59 S2=31
+SCH-006: outage at POGO t0=1795413600; replan 2.45 ms (limit 10 s); contacts S1=59 S2=31

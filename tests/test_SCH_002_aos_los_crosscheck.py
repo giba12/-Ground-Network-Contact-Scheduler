@@ -1,29 +1,48 @@
 """SCH-002: AOS and LOS agree with an independent reference within +/-5 s.
 
-Reference = brute-force 1 s elevation search over the whole horizon (no root finding), for
-N41599-POGO and N47933-HULA. The scheduler's passes come from skyfield's find_events.
+Reference = a brute-force 1 s search that shares no geometry code with the scheduler: the satellite position is
+taken in the Earth-fixed frame, and elevation and azimuth are computed here from WGS84 station coordinates
+(local east, north, up). With the terrain mask configured (CR-02) the reference also interpolates the horizon
+profile itself (numpy.interp). Checked for N41599-POGO (where the terrain matters) and N47933-HULA.
 Notional system · self-directed practice.
 """
 from datetime import datetime, timezone
 
 import numpy as np
 import pytest
-from skyfield.api import wgs84
-
-from src import passes as passmod
+from skyfield.framelib import itrs
 
 TOLERANCE_S = 5
 PAIRS = [("N41599", "POGO"), ("N47933", "HULA")]
+WGS84_A_KM, WGS84_E2 = 6378.137, 0.00669437999014
 
 
-def reference_intervals(sat, station, ts, start, hours):
-    """(aos, los) integer epochs from a 1 s sweep: first and last second at or above the mask."""
+def own_elevation_azimuth(sat, station, t):
+    """Elevation and azimuth (deg) from first principles; no skyfield topocentric code."""
+    lat, lon = np.radians(station.lat_deg), np.radians(station.lon_deg)
+    n = WGS84_A_KM / np.sqrt(1 - WGS84_E2 * np.sin(lat) ** 2)
+    h = station.alt_m / 1000.0
+    origin = np.array([(n + h) * np.cos(lat) * np.cos(lon), (n + h) * np.cos(lat) * np.sin(lon),
+                       (n * (1 - WGS84_E2) + h) * np.sin(lat)])
+    east = np.array([-np.sin(lon), np.cos(lon), 0.0])
+    north = np.array([-np.sin(lat) * np.cos(lon), -np.sin(lat) * np.sin(lon), np.cos(lat)])
+    up = np.array([np.cos(lat) * np.cos(lon), np.cos(lat) * np.sin(lon), np.sin(lat)])
+    d = sat.at(t).frame_xyz(itrs).km - origin[:, None]
+    e, nn, u = east @ d, north @ d, up @ d
+    return np.degrees(np.arctan2(u, np.hypot(e, nn))), np.degrees(np.arctan2(e, nn)) % 360.0
+
+
+def reference_intervals(sat, station, ts, start, hours, profile):
+    """(aos, los) integer epochs: first and last second of each run at or above the mask."""
     n = int(hours * 3600)
     d = datetime.fromtimestamp(start, timezone.utc)
     t = ts.utc(d.year, d.month, d.day, d.hour, d.minute, d.second + np.arange(n + 1))
-    topos = wgs84.latlon(station.lat_deg, station.lon_deg, elevation_m=station.alt_m)
-    el = (sat - topos).at(t).altaz()[0].degrees
-    up = np.concatenate(([False], el >= station.mask_deg, [False]))
+    el, az = own_elevation_azimuth(sat, station, t)
+    mask = np.full_like(el, station.mask_deg)
+    if profile is not None:
+        grid = np.arange(len(profile) + 1) * (360.0 / len(profile))
+        mask = np.maximum(mask, np.interp(az, grid, np.append(profile, profile[0])))
+    up = np.concatenate(([False], el >= mask, [False]))
     edges = np.flatnonzero(up[1:] != up[:-1])
     out = []
     for first, after_last in zip(edges[0::2], edges[1::2]):
@@ -39,7 +58,8 @@ def deltas(ctx):
     stations = {s.id: s for s in ctx["stations"]}
     rows = []
     for sat_id, st_id in PAIRS:
-        ref = reference_intervals(ctx["sats"][sat_id], stations[st_id], ctx["ts"], start, hours)
+        profile = ctx["horizons"][st_id] if ctx["horizons"] else None
+        ref = reference_intervals(ctx["sats"][sat_id], stations[st_id], ctx["ts"], start, hours, profile)
         mine = sorted((p for p in ctx["passes"] if p.sat_id == sat_id and p.station_id == st_id),
                       key=lambda p: p.aos)
         rows.append((sat_id, st_id, ref, mine))

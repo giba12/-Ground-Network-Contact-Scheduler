@@ -15,7 +15,7 @@ if ROOT not in sys.path:
 
 from skyfield.api import Loader  # noqa: E402
 
-from src import config, passes as passmod, scheduler  # noqa: E402
+from src import config, passes as passmod, scheduler, terrain  # noqa: E402
 
 CONFIG_DIR = os.path.join(ROOT, "config")
 EVIDENCE_DIR = os.path.join(ROOT, "trace", "evidence")
@@ -45,18 +45,26 @@ def evidence():
 
 @pytest.fixture(scope="session")
 def ctx():
-    """The real-data context: stations, satellites, all passes over the horizon, 80 requests."""
+    """The real-data context as configured (terrain mask on): stations, satellites, passes, 80 requests."""
     run = config.load_run(CONFIG_DIR)
     stations = config.load_stations(CONFIG_DIR)
     records, sat_info = config.load_satellite_records(CONFIG_DIR, run)
     ts = Loader(os.path.join(ROOT, "data")).timescale()
     sats = passmod.build_satellites(records, ts)
     params = config.build_params(run)
+    horizons = terrain.horizons_for(run, CONFIG_DIR)
     psl = passmod.compute_passes(sats, stations, ts, params.horizon_start, run["horizon_hours"],
-                                 run.get("mask_deg_override"))
+                                 run.get("mask_deg_override"), horizons)
     requests, _ = config.load_requests(CONFIG_DIR, sats.keys())
     return {"run": run, "stations": stations, "records": records, "sat_info": sat_info, "ts": ts,
-            "sats": sats, "params": params, "passes": psl, "requests": requests}
+            "sats": sats, "params": params, "passes": psl, "requests": requests, "horizons": horizons}
+
+
+@pytest.fixture(scope="session")
+def flat_passes(ctx):
+    """The same inputs with the flat mask only (no terrain), for comparison tests."""
+    return passmod.compute_passes(ctx["sats"], ctx["stations"], ctx["ts"], ctx["params"].horizon_start,
+                                  ctx["run"]["horizon_hours"], ctx["run"].get("mask_deg_override"))
 
 
 @pytest.fixture(scope="session")

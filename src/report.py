@@ -12,8 +12,9 @@ from datetime import datetime, timezone
 
 LABEL = "Notional system · self-directed practice"
 STATION_NOTE = ("Station coordinates are public reference data for Satellite Control Network sites "
-                "(CR-01), not surveyed antenna positions. Mask, turnaround, single antenna and "
-                "requests are notional.")
+                "(CR-01), not surveyed antenna positions. Flat mask, turnaround, single antenna and "
+                "requests are notional; the terrain horizon (CR-02) is computed from public elevation data "
+                "around those coordinates and is illustrative.")
 CSV_COLUMNS = ["satellite", "station", "start", "end", "request_id"]
 
 

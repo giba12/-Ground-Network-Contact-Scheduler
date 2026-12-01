@@ -134,7 +134,10 @@ def main(argv=None):
     stations = config.load_stations(a.config)
     ts = Loader(os.path.join(ROOT, "data")).timescale()
     sets, cases, sky = {}, [], []
+    configured = bool(base_run.get("terrain_mask"))
     horizons = terrain.load_horizons(a.config)
+    if not horizons:
+        raise SystemExit("config/horizons.json is missing; run tools/fetch_dem.py and tools/make_horizons.py")
     for sat_set in SETS:
         run_cfg = dict(base_run, satellite_set=sat_set)
         records, _ = config.load_satellite_records(a.config, run_cfg)
@@ -144,8 +147,10 @@ def main(argv=None):
         anomaly = config.anomaly_request(run_cfg, list(sats.keys()))
         p2, p3 = config.build_params(run_cfg, "S2"), config.build_params(run_cfg, "S3")
         entry = {"requests": [req_row(r) for r in reqs], "anomaly": req_row(anomaly), "passes": {}}
+        geom = {}                  # satellite geometry for the terrain sweeps, reused across masks
         for mask in list(MASKS) + [None]:
-            psl = passmod.compute_passes(sats, stations, ts, start, run_cfg["horizon_hours"], mask)
+            psl = passmod.compute_passes(sats, stations, ts, start, run_cfg["horizon_hours"], mask,
+                                         horizons if configured else None, geom)
             entry["passes"]["default" if mask is None else str(mask)] = [pass_row(x) for x in psl]
             for turnaround in ([None] if mask is None else list(TURNAROUNDS)):
                 base = dataclasses.replace(config.build_params(run_cfg), turnaround_s_override=turnaround)
@@ -155,10 +160,10 @@ def main(argv=None):
                         cases.append({"set": sat_set, "mask": mask, "turnaround": turnaround, "algorithm": alg,
                                       "scenario": scen, **digest(out[scen])})
             print(f"{sat_set} mask {mask}: {len(psl)} passes", file=sys.stderr)
-        geom = {}                  # terrain-mask passes (CR-02) for the browser terrain test: same masks, same inputs
-        for mask in list(MASKS) + [None]:
-            tpsl = passmod.compute_passes(sats, stations, ts, start, run_cfg["horizon_hours"], mask, horizons, geom)
-            entry["passes"]["terrain_" + ("default" if mask is None else str(mask))] = [pass_row(x) for x in tpsl]
+        for mask in list(MASKS) + [None]:      # the other mask setting ("alt_*"), for the browser pass test
+            other = passmod.compute_passes(sats, stations, ts, start, run_cfg["horizon_hours"], mask,
+                                           None if configured else horizons, geom)
+            entry["passes"]["alt_" + ("default" if mask is None else str(mask))] = [pass_row(x) for x in other]
         sets[sat_set] = entry
         if sat_set == "real":      # azimuth/elevation from skyfield for the polar sky plot test (psl = default passes)
             for st in stations:
@@ -182,7 +187,7 @@ def main(argv=None):
 
     grid_points = sum(1 for c in cases if c["mask"] is not None)
     assert grid_points == len(MASKS) * len(TURNAROUNDS) * len(ALGORITHMS) * len(SCENARIOS) * len(SETS) == 144
-    doc = {"schema_version": 1, "labels": ["Notional system · self-directed practice"],
+    doc = {"schema_version": 1, "labels": ["Notional system · self-directed practice"], "terrain_mask": configured,
            "horizon": {"start": config.build_params(base_run).horizon_start, "seconds": 86400},
            "stations": [{"id": s.id, "turnaround_s": s.turnaround_s} for s in stations],
            "scenarios": {"S2": {"outage_station": p2.outage_station, "outage_t0": p2.outage_t0}, "S3": {"anomaly_t": p3.anomaly_t}},

@@ -25,7 +25,7 @@ sys.path.insert(0, ROOT)
 
 from skyfield.api import Loader  # noqa: E402
 
-from src import config, passes as passmod, report, scheduler  # noqa: E402
+from src import config, passes as passmod, report, scheduler, terrain  # noqa: E402
 from src.model import EARLIEST_START, PRIORITY_WEIGHTED  # noqa: E402
 
 ALGORITHMS = (EARLIEST_START, PRIORITY_WEIGHTED)
@@ -51,11 +51,11 @@ def compare(satellite_set, config_dir, runs):
     sats = passmod.build_satellites(records, ts)
     base = config.build_params(run)
     psl = passmod.compute_passes(sats, stations, ts, base.horizon_start, run["horizon_hours"],
-                                 run.get("mask_deg_override"))
+                                 run.get("mask_deg_override"), terrain.horizons_for(run, config_dir))
     reqs, _ = config.load_requests(config_dir, sats.keys())
     anomaly = config.anomaly_request(run, list(sats.keys()))
 
-    out = {"satellite_set": satellite_set, "passes": len(psl), "algorithms": {}}
+    out = {"satellite_set": satellite_set, "passes": len(psl), "terrain_mask": bool(run.get("terrain_mask")), "algorithms": {}}
     for alg in ALGORITHMS:
         p1 = dataclasses.replace(base, algorithm=alg)
         p2 = dataclasses.replace(config.build_params(run, "S2"), algorithm=alg)
@@ -98,7 +98,8 @@ def _cell(r, key):
 def render(result):
     a = result["algorithms"]
     head = [f"{SHORT[alg]} {s}" for s in SCENARIOS for alg in ALGORITHMS]
-    lines = [f"### satellite_set: {result['satellite_set']} ({result['passes']} passes)", "",
+    mask = "terrain mask" if result["terrain_mask"] else "flat mask"
+    lines = [f"### satellite_set: {result['satellite_set']} ({result['passes']} passes, {mask})", "",
              "| Measured | " + " | ".join(head) + " |", "|---|" + "---|" * len(head)]
     for label, key in (("Priority-1 fulfilled % ", "p1"), ("All fulfilled %", "all"),
                        ("Runtime, 24 h (s)", "rt"), ("Preemptions", "preemptions"),

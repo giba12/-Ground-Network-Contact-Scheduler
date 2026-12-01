@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" font-family="Arial, Helvetica, 'DejaVu Sans', sans-serif">
+<title>stm [Block] Request life cycle</title>
+<rect width="1200" height="620" fill="#ffffff"/>
+<polyline points="49.0,290.0 75.0,290.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="150.0,262.0 150.0,140.0 410.0,140.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="150.0,318.0 150.0,555.0 1010.0,555.0 1010.0,478.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="450.0,168.0 450.0,422.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="590.0,168.0 590.0,422.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="710.0,433.2 760.0,433.2 760.0,156.8 710.0,156.8" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="710.0,464.0 925.0,464.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="710.0,134.4 925.0,134.4" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="1095.0,140.0 1138.0,140.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="1095.0,450.0 1138.0,450.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="560.0,112.0 560.0,62.0 1150.0,62.0 1150.0,128.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<rect x="75.0" y="262.0" width="150.0" height="56.0" rx="14" fill="#eaf2ff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="150.0" y="294.0" font-size="12.5" text-anchor="middle" fill="#1f2937" font-weight="bold">Pending</text>
+<rect x="410.0" y="112.0" width="300.0" height="56.0" rx="14" fill="#eaf2ff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="560.0" y="137.0" font-size="12.5" text-anchor="middle" fill="#1f2937" font-weight="bold">Scheduled</text>
+<text x="560.0" y="155.0" font-size="10" text-anchor="middle" fill="#1f2937">has one contact in the plan</text>
+<rect x="925.0" y="112.0" width="170.0" height="56.0" rx="14" fill="#eaf2ff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="1010.0" y="137.0" font-size="12.5" text-anchor="middle" fill="#1f2937" font-weight="bold">Frozen</text>
+<text x="1010.0" y="155.0" font-size="10" text-anchor="middle" fill="#1f2937">executed; may not move</text>
+<rect x="410.0" y="422.0" width="300.0" height="56.0" rx="14" fill="#eaf2ff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="560.0" y="447.0" font-size="12.5" text-anchor="middle" fill="#1f2937" font-weight="bold">Displaced</text>
+<text x="560.0" y="465.0" font-size="10" text-anchor="middle" fill="#1f2937">waiting in the retry queue</text>
+<rect x="925.0" y="422.0" width="170.0" height="56.0" rx="14" fill="#fde4e4" stroke="#1f2937" stroke-width="1.3"/>
+<text x="1010.0" y="447.0" font-size="12.5" text-anchor="middle" fill="#1f2937" font-weight="bold">Unfulfilled</text>
+<text x="1010.0" y="465.0" font-size="10" text-anchor="middle" fill="#1f2937">has one reason code</text>
+<circle cx="40.0" cy="290.0" r="9" fill="#1f2937" stroke="#1f2937" stroke-width="1.3"/>
+<circle cx="1150.0" cy="140.0" r="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<circle cx="1150.0" cy="140.0" r="6.5" fill="#1f2937" stroke="#1f2937" stroke-width="1.3"/>
+<circle cx="1150.0" cy="450.0" r="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<circle cx="1150.0" cy="450.0" r="6.5" fill="#1f2937" stroke="#1f2937" stroke-width="1.3"/>
+<polygon points="895.0,230.0 1165.0,230.0 1175.0,240.0 1175.0,319.0 895.0,319.0" fill="#fffbea" stroke="#1f2937" stroke-width="1.2"/>
+<line x1="1165.0" y1="230.0" x2="1165.0" y2="240.0" stroke="#1f2937" stroke-width="1.2"/>
+<line x1="1165.0" y1="240.0" x2="1175.0" y2="240.0" stroke="#1f2937" stroke-width="1.2"/>
+<text x="903.0" y="248.0" font-size="10.5" text-anchor="start" fill="#1f2937">A priority victim that cannot be re-placed</text>
+<text x="903.0" y="263.0" font-size="10.5" text-anchor="start" fill="#1f2937">gets PREEMPTED; others use the</text>
+<text x="903.0" y="278.0" font-size="10.5" text-anchor="start" fill="#1f2937">reason ladder (diagram 10).</text>
+<text x="903.0" y="293.0" font-size="10.5" text-anchor="start" fill="#1f2937">S2 and S3 do not retry requests that</text>
+<text x="903.0" y="308.0" font-size="10.5" text-anchor="start" fill="#1f2937">were already unfulfilled.</text>
+<polyline points="65.0,294.5 75.0,290.0 65.0,285.5" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="400.0,144.5 410.0,140.0 400.0,135.5" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="1014.5,488.0 1010.0,478.0 1005.5,488.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="445.5,412.0 450.0,422.0 454.5,412.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="585.5,412.0 590.0,422.0 594.5,412.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="720.0,152.3 710.0,156.8 720.0,161.3" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="915.0,468.5 925.0,464.0 915.0,459.5" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="915.0,138.9 925.0,134.4 915.0,129.9" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="1128.0,144.5 1138.0,140.0 1128.0,135.5" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="1128.0,454.5 1138.0,450.0 1128.0,445.5" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="1145.5,118.0 1150.0,128.0 1154.5,118.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<rect x="214.8" y="105.5" width="134.4" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="282.0" y="116.0" font-size="10.5" text-anchor="middle" fill="#1f2937">considered [slot found]</text>
+<rect x="240.3" y="119.0" width="83.4" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="282.0" y="129.5" font-size="10.5" text-anchor="middle" fill="#1f2937">/ log 'placed'</text>
+<rect x="453.1" y="529.5" width="213.8" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="560.0" y="540.0" font-size="10.5" text-anchor="middle" fill="#1f2937">considered [no slot] / log 'rejected'</text>
+<rect x="326.6" y="214.5" width="117.4" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="442.0" y="225.0" font-size="10.5" text-anchor="end" fill="#1f2937">preempted [by higher</text>
+<rect x="320.9" y="228.0" width="123.1" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="442.0" y="238.5" font-size="10.5" text-anchor="end" fill="#1f2937">priority, not frozen]</text>
+<rect x="343.6" y="241.5" width="100.4" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="442.0" y="252.0" font-size="10.5" text-anchor="end" fill="#1f2937">/ log 'preempted'</text>
+<rect x="483.6" y="289.5" width="100.4" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="582.0" y="300.0" font-size="10.5" text-anchor="end" fill="#1f2937">outage [on failed</text>
+<rect x="477.9" y="303.0" width="106.1" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="582.0" y="313.5" font-size="10.5" text-anchor="end" fill="#1f2937">station, end &gt; t0]</text>
+<rect x="483.6" y="316.5" width="100.4" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="582.0" y="327.0" font-size="10.5" text-anchor="end" fill="#1f2937">/ log 'preempted'</text>
+<rect x="766.0" y="279.5" width="106.1" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="768.0" y="290.0" font-size="10.5" text-anchor="start" fill="#1f2937">retry [slot found]</text>
+<rect x="766.0" y="293.0" width="100.4" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="768.0" y="303.5" font-size="10.5" text-anchor="start" fill="#1f2937">/ log 're-placed'</text>
+<rect x="773.5" y="465.5" width="89.1" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="818.0" y="476.0" font-size="10.5" text-anchor="middle" fill="#1f2937">retry [no slot]</text>
+<rect x="770.6" y="479.0" width="94.7" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="818.0" y="489.5" font-size="10.5" text-anchor="middle" fill="#1f2937">/ log 'rejected'</text>
+<rect x="773.5" y="103.5" width="89.1" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="818.0" y="114.0" font-size="10.5" text-anchor="middle" fill="#1f2937">scenario time t</text>
+<rect x="759.3" y="117.0" width="117.4" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="818.0" y="127.5" font-size="10.5" text-anchor="middle" fill="#1f2937">[start &lt; t] / freeze</text>
+<rect x="835.3" y="47.5" width="49.4" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="860.0" y="58.0" font-size="10.5" text-anchor="middle" fill="#1f2937">run ends</text>
+<rect x="8" y="8" width="1184" height="604" fill="none" stroke="#1f2937" stroke-width="1.4"/>
+<polygon points="8,8 270.0,8 270.0,24 258.0,36 8,36" fill="#ffffff" stroke="#1f2937" stroke-width="1.4"/>
+<text x="16" y="27" font-size="12.5" font-weight="bold" fill="#1f2937">stm [Block] Request life cycle</text>
+<text x="18" y="602" font-size="10" font-style="italic" fill="#1f2937">Notional system · self-directed practice. Station coordinates are public reference data (CR-01). Script-drawn by model/gen_sysml.py, not a Papyrus export.</text>
+</svg>

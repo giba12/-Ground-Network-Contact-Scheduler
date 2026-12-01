@@ -1,0 +1,17 @@
+Three ground stations, one antenna each, 80 contact requests. Who gets served?
+
+I built a ground-network contact scheduler as self-directed practice on a notional system. It takes satellite orbits, station locations and contact requests and produces a conflict-free 24-hour plan, with a reason code for every request it can't serve.
+
+What came out (one request set, so not a general result):
+
+• Priority-weighted and earliest-start scheduling both served 59 of 80 requests, but priority-weighted served 10 of the 12 priority-1 requests against 7
+• With the busiest station down from 06:00 UTC, requests served fell to 31
+• Across the parameter grid, the elevation mask mattered much more than antenna turnaround time
+
+All 10 requirements have passing tests, and the traceability matrix is generated from the test results.
+
+Swipe through for the details, including what this does not show. What would you test next?
+
+Notional system · self-directed practice. Station coordinates are public reference data; flat masks, turnaround, antenna count and requests are notional. The terrain horizon that raises the masks comes from public elevation data and is illustrative. Not affiliated with or endorsed by any government or operator.
+
+#SystemsEngineering #SatelliteOperations #Python #VerificationAndValidation

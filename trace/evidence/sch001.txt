@@ -1,7 +1,7 @@
-SCH-001 mask filter: passes for N41599 and N47933 at POGO and HULA
-mask_deg,passes,total_pass_seconds
-0,39,23609
-5,31,15633
+SCH-001 mask filter (terrain mask max(flat, horizon(az))): passes for N41599 and N47933 at POGO and HULA
+flat_mask_deg,passes,total_pass_seconds
+0,39,20811
+5,31,15591
 10,27,11077
 15,27,8030
 result: see results.xml (test_SCH_001_no_sample_below_mask checks every 1 s sample against the mask)

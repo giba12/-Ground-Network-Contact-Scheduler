@@ -17,6 +17,9 @@ Mask, turnaround, single antenna and all requests are notional. Draft of 2026-11
   and a request list. Output: a contact plan, metrics and a decision log.
 - Planning horizon: 24 h starting 2026-11-23T00:00:00Z. All times are UTC.
 - Each station has one antenna and a notional turnaround time between contacts (POGO 180 s, BOSS 180 s, HULA 240 s).
+- Elevation mask: a notional flat mask per station (POGO 5°, BOSS and HULA 10°), raised towards any azimuth where
+  the terrain horizon is higher (CR-02). The horizon comes from public elevation data around the published site
+  coordinates, so it is illustrative.
 - Passes are expected at about 11–14 per satellite per day at POGO (76.5° N) and 2–4 at BOSS (42.9° N) and
   HULA (21.6° N). POGO is therefore the high-capacity site; BOSS and HULA are scarce and contested.
 - Requests carry priority 1–3, mapped to the GAO priority-matrix categories: 1 = emergency or launch support,
@@ -25,7 +28,7 @@ Mask, turnaround, single antenna and all requests are notional. Draft of 2026-11
 ## 3. Scenarios (SE-2)
 
 **S1 — Routine 24 h plan.** The network scheduler loads the satellite set (real or generated), the three
-stations and 80 seeded requests (seed 20261123). The service computes every pass above each station's mask,
+stations and 80 seeded requests (seed 20261123). The service computes every pass above each station's mask (at each azimuth the higher of the flat mask and the terrain horizon, CR-02),
 orders the requests by the chosen algorithm, places contacts without antenna conflicts and turnaround violations,
 and writes the plan CSVs (`plan_S1.csv` to `plan_S3.csv`), utilization per station, the fulfilled percentage (overall and priority 1), and a reason
 code for each unfulfilled request. Expected outcome: most priority-1 requests fulfilled; POGO carries most of

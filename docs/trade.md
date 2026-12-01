@@ -55,6 +55,11 @@ same basis as SCH-006); it excludes the pass computation, which is identical for
 all tables in sections 2 and 2.1 with `python tools/compare_algorithms.py`; only the runtime row varies
 between runs.
 
+**Re-measured 2026-11-30 with the terrain mask on (CR-02, approved).** Every count in sections 2 and 2.1
+(fulfilment, priority-1 fulfilment, preemptions, decision-log events and the missed requests) is unchanged for both
+satellite sets, so the findings and TS-01 stand. The measurements below were first made with the flat mask; the
+runtimes shown are from that first run.
+
 | Measured | ES S1 | PW S1 | ES S2 | PW S2 | ES S3 | PW S3 |
 |---|---|---|---|---|---|---|
 | Priority-1 fulfilled % | 58.3 (7/12) | **83.3** (10/12) | 41.7 (5/12) | **66.7** (8/12) | 53.8 (7/13) | **84.6** (11/13) |

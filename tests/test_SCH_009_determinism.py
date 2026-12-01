@@ -42,6 +42,13 @@ def test_SCH_009_plan_csv_uses_lf_newlines_only(two_runs):
         assert b"\r" not in f.read()
 
 
+def test_SCH_009_bundle_records_the_terrain_setting(two_runs):
+    """A plan is only reproducible if its inputs are recorded: the bundle says the terrain mask was on."""
+    import json
+    with open(os.path.join(two_runs[0], "bundle.json")) as f:
+        assert json.load(f)["meta"]["grid_point"]["terrain_mask"] is True
+
+
 def test_SCH_009_bundle_has_no_wall_clock_values(two_runs):
     """Timings go to timing.json, which is deliberately outside the identical-bytes set."""
     with open(os.path.join(two_runs[0], "bundle.json")) as f:

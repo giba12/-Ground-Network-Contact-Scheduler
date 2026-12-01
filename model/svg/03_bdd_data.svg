@@ -1,0 +1,178 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1180 730" width="1180" height="730" font-family="Arial, Helvetica, 'DejaVu Sans', sans-serif">
+<title>bdd [Package] DataTypes</title>
+<rect width="1180" height="730" fill="#ffffff"/>
+<polyline points="366.5,405.0 366.5,455.0 142.5,455.0 142.5,485.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="366.5,405.0 366.5,455.0 366.5,455.0 366.5,485.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="366.5,405.0 366.5,455.0 590.5,455.0 590.5,485.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<rect x="40.0" y="65.0" width="205.0" height="165.0" rx="3" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="40.0" y="65.0" width="205.0" height="40.0" rx="3" fill="#e8f4e0" stroke="#1f2937" stroke-width="1.3"/>
+<text x="142.5" y="80.0" font-size="10.5" text-anchor="middle" fill="#6b7280">«block»</text>
+<text x="142.5" y="97.0" font-size="13" text-anchor="middle" fill="#1f2937" font-weight="bold">Station</text>
+<line x1="40.0" y1="105.0" x2="245.0" y2="105.0" stroke="#1f2937" stroke-width="1.2"/>
+<text x="48.0" y="118.0" font-size="9.5" text-anchor="start" fill="#6b7280" font-style="italic">values</text>
+<text x="48.0" y="133.0" font-size="11" text-anchor="start" fill="#1f2937">id : String</text>
+<text x="48.0" y="148.0" font-size="11" text-anchor="start" fill="#1f2937">lat_deg : Real</text>
+<text x="48.0" y="163.0" font-size="11" text-anchor="start" fill="#1f2937">lon_deg : Real</text>
+<text x="48.0" y="178.0" font-size="11" text-anchor="start" fill="#1f2937">alt_m : Real</text>
+<text x="48.0" y="193.0" font-size="11" text-anchor="start" fill="#1f2937">mask_deg : Real (flat part)</text>
+<text x="48.0" y="208.0" font-size="11" text-anchor="start" fill="#1f2937">turnaround_s : Integer</text>
+<text x="48.0" y="223.0" font-size="11" text-anchor="start" fill="#1f2937">antennas : Integer = 1</text>
+<rect x="264.0" y="65.0" width="205.0" height="150.0" rx="3" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="264.0" y="65.0" width="205.0" height="40.0" rx="3" fill="#e8f4e0" stroke="#1f2937" stroke-width="1.3"/>
+<text x="366.5" y="80.0" font-size="10.5" text-anchor="middle" fill="#6b7280">«block»</text>
+<text x="366.5" y="97.0" font-size="13" text-anchor="middle" fill="#1f2937" font-weight="bold">Pass</text>
+<line x1="264.0" y1="105.0" x2="469.0" y2="105.0" stroke="#1f2937" stroke-width="1.2"/>
+<text x="272.0" y="118.0" font-size="9.5" text-anchor="start" fill="#6b7280" font-style="italic">values</text>
+<text x="272.0" y="133.0" font-size="11" text-anchor="start" fill="#1f2937">sat_id : String</text>
+<text x="272.0" y="148.0" font-size="11" text-anchor="start" fill="#1f2937">station_id : String</text>
+<text x="272.0" y="163.0" font-size="11" text-anchor="start" fill="#1f2937">aos : Time</text>
+<text x="272.0" y="178.0" font-size="11" text-anchor="start" fill="#1f2937">tca : Time</text>
+<text x="272.0" y="193.0" font-size="11" text-anchor="start" fill="#1f2937">los : Time</text>
+<text x="272.0" y="208.0" font-size="11" text-anchor="start" fill="#1f2937">max_el_deg : Real</text>
+<rect x="488.0" y="65.0" width="205.0" height="150.0" rx="3" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="488.0" y="65.0" width="205.0" height="40.0" rx="3" fill="#e8f4e0" stroke="#1f2937" stroke-width="1.3"/>
+<text x="590.5" y="80.0" font-size="10.5" text-anchor="middle" fill="#6b7280">«block»</text>
+<text x="590.5" y="97.0" font-size="13" text-anchor="middle" fill="#1f2937" font-weight="bold">Request</text>
+<line x1="488.0" y1="105.0" x2="693.0" y2="105.0" stroke="#1f2937" stroke-width="1.2"/>
+<text x="496.0" y="118.0" font-size="9.5" text-anchor="start" fill="#6b7280" font-style="italic">values</text>
+<text x="496.0" y="133.0" font-size="11" text-anchor="start" fill="#1f2937">req_id : String</text>
+<text x="496.0" y="148.0" font-size="11" text-anchor="start" fill="#1f2937">sat_id : String</text>
+<text x="496.0" y="163.0" font-size="11" text-anchor="start" fill="#1f2937">priority : Integer {1..3}</text>
+<text x="496.0" y="178.0" font-size="11" text-anchor="start" fill="#1f2937">min_duration_s : Integer</text>
+<text x="496.0" y="193.0" font-size="11" text-anchor="start" fill="#1f2937">window_start : Time</text>
+<text x="496.0" y="208.0" font-size="11" text-anchor="start" fill="#1f2937">window_end : Time</text>
+<rect x="712.0" y="65.0" width="205.0" height="165.0" rx="3" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="712.0" y="65.0" width="205.0" height="40.0" rx="3" fill="#e8f4e0" stroke="#1f2937" stroke-width="1.3"/>
+<text x="814.5" y="80.0" font-size="10.5" text-anchor="middle" fill="#6b7280">«block»</text>
+<text x="814.5" y="97.0" font-size="13" text-anchor="middle" fill="#1f2937" font-weight="bold">Params</text>
+<line x1="712.0" y1="105.0" x2="917.0" y2="105.0" stroke="#1f2937" stroke-width="1.2"/>
+<text x="720.0" y="118.0" font-size="9.5" text-anchor="start" fill="#6b7280" font-style="italic">values</text>
+<text x="720.0" y="133.0" font-size="11" text-anchor="start" fill="#1f2937">algorithm : Algorithm</text>
+<text x="720.0" y="148.0" font-size="11" text-anchor="start" fill="#1f2937">horizon_start : Time</text>
+<text x="720.0" y="163.0" font-size="11" text-anchor="start" fill="#1f2937">horizon_s : Integer = 86400</text>
+<text x="720.0" y="178.0" font-size="11" text-anchor="start" fill="#1f2937">turnaround_s_override [0..1]</text>
+<text x="720.0" y="193.0" font-size="11" text-anchor="start" fill="#1f2937">outage_station [0..1]</text>
+<text x="720.0" y="208.0" font-size="11" text-anchor="start" fill="#1f2937">outage_t0 : Time [0..1]</text>
+<text x="720.0" y="223.0" font-size="11" text-anchor="start" fill="#1f2937">anomaly_t : Time [0..1]</text>
+<rect x="936.0" y="65.0" width="205.0" height="90.0" rx="3" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="936.0" y="65.0" width="205.0" height="40.0" rx="3" fill="#e8f4e0" stroke="#1f2937" stroke-width="1.3"/>
+<text x="1038.5" y="80.0" font-size="10.5" text-anchor="middle" fill="#6b7280">«block»</text>
+<text x="1038.5" y="97.0" font-size="13" text-anchor="middle" fill="#1f2937" font-weight="bold">Track</text>
+<line x1="936.0" y1="105.0" x2="1141.0" y2="105.0" stroke="#1f2937" stroke-width="1.2"/>
+<text x="944.0" y="118.0" font-size="9.5" text-anchor="start" fill="#6b7280" font-style="italic">values</text>
+<text x="944.0" y="133.0" font-size="11" text-anchor="start" fill="#1f2937">sat_id : String</text>
+<text x="944.0" y="148.0" font-size="11" text-anchor="start" fill="#1f2937">samples : (lat, lon, km)[*]</text>
+<rect x="40.0" y="300.0" width="205.0" height="75.0" rx="3" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="40.0" y="300.0" width="205.0" height="40.0" rx="3" fill="#fdf0cc" stroke="#1f2937" stroke-width="1.3"/>
+<text x="142.5" y="315.0" font-size="10.5" text-anchor="middle" fill="#6b7280">«valueType»</text>
+<text x="142.5" y="332.0" font-size="13" text-anchor="middle" fill="#1f2937" font-weight="bold">Time</text>
+<line x1="40.0" y1="340.0" x2="245.0" y2="340.0" stroke="#1f2937" stroke-width="1.2"/>
+<text x="48.0" y="353.0" font-size="9.5" text-anchor="start" fill="#6b7280" font-style="italic">unit</text>
+<text x="48.0" y="368.0" font-size="11" text-anchor="start" fill="#1f2937">s (integer Unix seconds, UTC)</text>
+<rect x="264.0" y="300.0" width="205.0" height="105.0" rx="3" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="264.0" y="300.0" width="205.0" height="40.0" rx="3" fill="#e8f4e0" stroke="#1f2937" stroke-width="1.3"/>
+<text x="366.5" y="315.0" font-size="10.5" text-anchor="middle" fill="#6b7280">«block»</text>
+<text x="366.5" y="332.0" font-size="13" text-anchor="middle" fill="#1f2937" font-weight="bold">Result</text>
+<line x1="264.0" y1="340.0" x2="469.0" y2="340.0" stroke="#1f2937" stroke-width="1.2"/>
+<text x="272.0" y="353.0" font-size="9.5" text-anchor="start" fill="#6b7280" font-style="italic">parts</text>
+<text x="272.0" y="368.0" font-size="11" text-anchor="start" fill="#1f2937">contacts : Contact[*]</text>
+<text x="272.0" y="383.0" font-size="11" text-anchor="start" fill="#1f2937">unfulfilled : Unfulfilled[*]</text>
+<text x="272.0" y="398.0" font-size="11" text-anchor="start" fill="#1f2937">log : DecisionEvent[*]</text>
+<rect x="712.0" y="300.0" width="205.0" height="210.0" rx="3" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="712.0" y="300.0" width="205.0" height="40.0" rx="3" fill="#e8f4e0" stroke="#1f2937" stroke-width="1.3"/>
+<text x="814.5" y="315.0" font-size="10.5" text-anchor="middle" fill="#6b7280">«block»</text>
+<text x="814.5" y="332.0" font-size="13" text-anchor="middle" fill="#1f2937" font-weight="bold">Metrics</text>
+<line x1="712.0" y1="340.0" x2="917.0" y2="340.0" stroke="#1f2937" stroke-width="1.2"/>
+<text x="720.0" y="353.0" font-size="9.5" text-anchor="start" fill="#6b7280" font-style="italic">values</text>
+<text x="720.0" y="368.0" font-size="11" text-anchor="start" fill="#1f2937">requests_total : Integer</text>
+<text x="720.0" y="383.0" font-size="11" text-anchor="start" fill="#1f2937">fulfilled : Integer</text>
+<text x="720.0" y="398.0" font-size="11" text-anchor="start" fill="#1f2937">fulfilled_pct : Real</text>
+<text x="720.0" y="413.0" font-size="11" text-anchor="start" fill="#1f2937">priority1_total : Integer</text>
+<text x="720.0" y="428.0" font-size="11" text-anchor="start" fill="#1f2937">priority1_fulfilled : Integer</text>
+<text x="720.0" y="443.0" font-size="11" text-anchor="start" fill="#1f2937">priority1_fulfilled_pct : Real</text>
+<text x="720.0" y="458.0" font-size="11" text-anchor="start" fill="#1f2937">utilization_pct : Real[3]</text>
+<text x="720.0" y="473.0" font-size="11" text-anchor="start" fill="#1f2937">preemption_count : Integer</text>
+<text x="720.0" y="488.0" font-size="11" text-anchor="start" fill="#1f2937">unfulfilled : Unfulfilled[*]</text>
+<text x="720.0" y="503.0" font-size="11" text-anchor="start" fill="#1f2937">unfulfilled_by_reason [*]</text>
+<rect x="40.0" y="485.0" width="205.0" height="135.0" rx="3" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="40.0" y="485.0" width="205.0" height="40.0" rx="3" fill="#e8f4e0" stroke="#1f2937" stroke-width="1.3"/>
+<text x="142.5" y="500.0" font-size="10.5" text-anchor="middle" fill="#6b7280">«block»</text>
+<text x="142.5" y="517.0" font-size="13" text-anchor="middle" fill="#1f2937" font-weight="bold">Contact</text>
+<line x1="40.0" y1="525.0" x2="245.0" y2="525.0" stroke="#1f2937" stroke-width="1.2"/>
+<text x="48.0" y="538.0" font-size="9.5" text-anchor="start" fill="#6b7280" font-style="italic">values</text>
+<text x="48.0" y="553.0" font-size="11" text-anchor="start" fill="#1f2937">req_id : String</text>
+<text x="48.0" y="568.0" font-size="11" text-anchor="start" fill="#1f2937">sat_id : String</text>
+<text x="48.0" y="583.0" font-size="11" text-anchor="start" fill="#1f2937">station_id : String</text>
+<text x="48.0" y="598.0" font-size="11" text-anchor="start" fill="#1f2937">start : Time</text>
+<text x="48.0" y="613.0" font-size="11" text-anchor="start" fill="#1f2937">end : Time</text>
+<rect x="264.0" y="485.0" width="205.0" height="90.0" rx="3" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="264.0" y="485.0" width="205.0" height="40.0" rx="3" fill="#e8f4e0" stroke="#1f2937" stroke-width="1.3"/>
+<text x="366.5" y="500.0" font-size="10.5" text-anchor="middle" fill="#6b7280">«block»</text>
+<text x="366.5" y="517.0" font-size="13" text-anchor="middle" fill="#1f2937" font-weight="bold">Unfulfilled</text>
+<line x1="264.0" y1="525.0" x2="469.0" y2="525.0" stroke="#1f2937" stroke-width="1.2"/>
+<text x="272.0" y="538.0" font-size="9.5" text-anchor="start" fill="#6b7280" font-style="italic">values</text>
+<text x="272.0" y="553.0" font-size="11" text-anchor="start" fill="#1f2937">req_id : String</text>
+<text x="272.0" y="568.0" font-size="11" text-anchor="start" fill="#1f2937">reason : ReasonCode</text>
+<rect x="488.0" y="485.0" width="205.0" height="180.0" rx="3" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="488.0" y="485.0" width="205.0" height="40.0" rx="3" fill="#e8f4e0" stroke="#1f2937" stroke-width="1.3"/>
+<text x="590.5" y="500.0" font-size="10.5" text-anchor="middle" fill="#6b7280">«block»</text>
+<text x="590.5" y="517.0" font-size="13" text-anchor="middle" fill="#1f2937" font-weight="bold">DecisionEvent</text>
+<line x1="488.0" y1="525.0" x2="693.0" y2="525.0" stroke="#1f2937" stroke-width="1.2"/>
+<text x="496.0" y="538.0" font-size="9.5" text-anchor="start" fill="#6b7280" font-style="italic">values</text>
+<text x="496.0" y="553.0" font-size="11" text-anchor="start" fill="#1f2937">seq : Integer</text>
+<text x="496.0" y="568.0" font-size="11" text-anchor="start" fill="#1f2937">event : EventType</text>
+<text x="496.0" y="583.0" font-size="11" text-anchor="start" fill="#1f2937">req_id : String</text>
+<text x="496.0" y="598.0" font-size="11" text-anchor="start" fill="#1f2937">sat_id : String</text>
+<text x="496.0" y="613.0" font-size="11" text-anchor="start" fill="#1f2937">station_id : String [0..1]</text>
+<text x="496.0" y="628.0" font-size="11" text-anchor="start" fill="#1f2937">start : Time [0..1]</text>
+<text x="496.0" y="643.0" font-size="11" text-anchor="start" fill="#1f2937">end : Time [0..1]</text>
+<text x="496.0" y="658.0" font-size="11" text-anchor="start" fill="#1f2937">reason : String [0..1]</text>
+<rect x="936.0" y="185.0" width="205.0" height="90.0" rx="3" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="936.0" y="185.0" width="205.0" height="40.0" rx="3" fill="#fdf0cc" stroke="#1f2937" stroke-width="1.3"/>
+<text x="1038.5" y="200.0" font-size="10.5" text-anchor="middle" fill="#6b7280">«enumeration»</text>
+<text x="1038.5" y="217.0" font-size="13" text-anchor="middle" fill="#1f2937" font-weight="bold">Algorithm</text>
+<line x1="936.0" y1="225.0" x2="1141.0" y2="225.0" stroke="#1f2937" stroke-width="1.2"/>
+<text x="944.0" y="238.0" font-size="9.5" text-anchor="start" fill="#6b7280" font-style="italic">literals</text>
+<text x="944.0" y="253.0" font-size="11" text-anchor="start" fill="#1f2937">priority_weighted</text>
+<text x="944.0" y="268.0" font-size="11" text-anchor="start" fill="#1f2937">earliest_start</text>
+<rect x="936.0" y="315.0" width="205.0" height="135.0" rx="3" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="936.0" y="315.0" width="205.0" height="40.0" rx="3" fill="#fdf0cc" stroke="#1f2937" stroke-width="1.3"/>
+<text x="1038.5" y="330.0" font-size="10.5" text-anchor="middle" fill="#6b7280">«enumeration»</text>
+<text x="1038.5" y="347.0" font-size="13" text-anchor="middle" fill="#1f2937" font-weight="bold">EventType</text>
+<line x1="936.0" y1="355.0" x2="1141.0" y2="355.0" stroke="#1f2937" stroke-width="1.2"/>
+<text x="944.0" y="368.0" font-size="9.5" text-anchor="start" fill="#6b7280" font-style="italic">literals</text>
+<text x="944.0" y="383.0" font-size="11" text-anchor="start" fill="#1f2937">considered</text>
+<text x="944.0" y="398.0" font-size="11" text-anchor="start" fill="#1f2937">placed</text>
+<text x="944.0" y="413.0" font-size="11" text-anchor="start" fill="#1f2937">rejected</text>
+<text x="944.0" y="428.0" font-size="11" text-anchor="start" fill="#1f2937">preempted</text>
+<text x="944.0" y="443.0" font-size="11" text-anchor="start" fill="#1f2937">re-placed</text>
+<rect x="936.0" y="480.0" width="205.0" height="135.0" rx="3" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="936.0" y="480.0" width="205.0" height="40.0" rx="3" fill="#fdf0cc" stroke="#1f2937" stroke-width="1.3"/>
+<text x="1038.5" y="495.0" font-size="10.5" text-anchor="middle" fill="#6b7280">«enumeration»</text>
+<text x="1038.5" y="512.0" font-size="13" text-anchor="middle" fill="#1f2937" font-weight="bold">ReasonCode</text>
+<line x1="936.0" y1="520.0" x2="1141.0" y2="520.0" stroke="#1f2937" stroke-width="1.2"/>
+<text x="944.0" y="533.0" font-size="9.5" text-anchor="start" fill="#6b7280" font-style="italic">literals</text>
+<text x="944.0" y="548.0" font-size="11" text-anchor="start" fill="#1f2937">NO_PASS_IN_WINDOW</text>
+<text x="944.0" y="563.0" font-size="11" text-anchor="start" fill="#1f2937">PASS_TOO_SHORT</text>
+<text x="944.0" y="578.0" font-size="11" text-anchor="start" fill="#1f2937">ANTENNA_CONFLICT</text>
+<text x="944.0" y="593.0" font-size="11" text-anchor="start" fill="#1f2937">PREEMPTED</text>
+<text x="944.0" y="608.0" font-size="11" text-anchor="start" fill="#1f2937">STATION_OUTAGE</text>
+<polygon points="712.0,640.0 1132.0,640.0 1142.0,650.0 1142.0,684.0 712.0,684.0" fill="#fffbea" stroke="#1f2937" stroke-width="1.2"/>
+<line x1="1132.0" y1="640.0" x2="1132.0" y2="650.0" stroke="#1f2937" stroke-width="1.2"/>
+<line x1="1132.0" y1="650.0" x2="1142.0" y2="650.0" stroke="#1f2937" stroke-width="1.2"/>
+<text x="720.0" y="658.0" font-size="10.5" text-anchor="start" fill="#1f2937">DecisionEvent.reason is free text because it also holds</text>
+<text x="720.0" y="673.0" font-size="10.5" text-anchor="start" fill="#1f2937">values such as PREEMPTED_BY:&lt;req_id&gt;.</text>
+<polygon points="366.5,405.0 361.5,413.0 366.5,421.0 371.5,413.0" fill="#1f2937" stroke="#1f2937" stroke-width="1.2"/>
+<polygon points="366.5,405.0 361.5,413.0 366.5,421.0 371.5,413.0" fill="#1f2937" stroke="#1f2937" stroke-width="1.2"/>
+<polygon points="366.5,405.0 361.5,413.0 366.5,421.0 371.5,413.0" fill="#1f2937" stroke="#1f2937" stroke-width="1.2"/>
+<rect x="146.5" y="467.5" width="26.7" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="148.5" y="478.0" font-size="10.5" text-anchor="start" fill="#1f2937">0..*</text>
+<rect x="370.5" y="467.5" width="26.7" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="372.5" y="478.0" font-size="10.5" text-anchor="start" fill="#1f2937">0..*</text>
+<rect x="594.5" y="467.5" width="26.7" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="596.5" y="478.0" font-size="10.5" text-anchor="start" fill="#1f2937">0..*</text>
+<rect x="8" y="8" width="1164" height="714" fill="none" stroke="#1f2937" stroke-width="1.4"/>
+<polygon points="8,8 214.0,8 214.0,24 202.0,36 8,36" fill="#ffffff" stroke="#1f2937" stroke-width="1.4"/>
+<text x="16" y="27" font-size="12.5" font-weight="bold" fill="#1f2937">bdd [Package] DataTypes</text>
+<text x="18" y="712" font-size="10" font-style="italic" fill="#1f2937">Notional system · self-directed practice. Station coordinates are public reference data (CR-01). Script-drawn by model/gen_sysml.py, not a Papyrus export.</text>
+</svg>

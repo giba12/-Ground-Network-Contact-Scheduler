@@ -3,6 +3,10 @@
 Grid (brief, "Proposed grid"): mask {0, 5, 10, 15 deg} x turnaround {60, 120, 300 s} x algorithm
 {earliest_start, priority_weighted} x scenario {S1, S2, S3} x satellite set {generated, real} = 144 runs.
 
+The 144 `points` use the mask setting configured in run.yaml (terrain mask on, CR-02: max(flat mask, terrain
+horizon)). `default_points` are the same for the per-station masks and turnarounds, and `alternate_points`
+repeat both with the other setting (flat mask), for comparison.
+
 Also stores, for the default configuration (per-station masks and turnarounds, real satellite set), the
 contacts and decision log of both algorithms, so the presentation can replay them side by side.
 
@@ -64,8 +68,11 @@ def main(argv=None):
     base_run = config.load_run(a.config)
     stations = config.load_stations(a.config)
     ts = Loader(os.path.join(ROOT, "data")).timescale()
-    points, detail, terrain_points = [], {}, []
+    points, defaults, alternate, detail = [], [], [], {}
+    configured = bool(base_run.get("terrain_mask"))
     horizons = terrain.load_horizons(a.config)
+    if not horizons:
+        raise SystemExit("config/horizons.json is missing; run tools/fetch_dem.py and tools/make_horizons.py")
     for sat_set in SETS:
         run = dict(base_run, satellite_set=sat_set)
         records, _ = config.load_satellite_records(a.config, run)
@@ -78,47 +85,43 @@ def main(argv=None):
             eph_generated = {"step_s": base_run["sample_step_s"], "horizon_start": start,
                              "satellites": [{"sat_id": f"N{x['NORAD_CAT_ID']}", "name": x["OBJECT_NAME"],
                                              "tracks": tracks[f"N{x['NORAD_CAT_ID']}"]} for x in records]}
-        for mask in MASKS:
-            psl = passmod.compute_passes(sats, stations, ts, start, run["horizon_hours"], mask)
-            for turnaround in TURNAROUNDS:
-                for alg in ALGORITHMS:
-                    out = run_scenarios(alg, psl, reqs, stations, run, anomaly, turnaround)
-                    for scen in SCENARIOS:
-                        res, rq, params = out[scen]
-                        points.append(point(sat_set, mask, turnaround, alg, scen, res, rq, params,
-                                            stations, len(psl)))
-            print(f"{sat_set} mask {mask}: {len(psl)} passes", file=sys.stderr)
-        # terrain mask (CR-02): max(flat mask, terrain horizon). The mask axis is the flat part; None = per-station
-        # defaults with the default turnarounds. Satellite geometry is computed once and reused for every mask.
+        # The configured mask (terrain on: max(flat, terrain horizon), CR-02) is the verified grid; the other
+        # setting is run too, for comparison. The mask axis is the flat part; None = per-station masks with the
+        # default turnarounds. Satellite geometry is computed once per set and reused for every mask.
         geom = {}
-        for mask in list(MASKS) + [None]:
-            psl = passmod.compute_passes(sats, stations, ts, start, run["horizon_hours"], mask, horizons, geom)
-            for turnaround in ([None] if mask is None else list(TURNAROUNDS)):
-                for alg in ALGORITHMS:
-                    out = run_scenarios(alg, psl, reqs, stations, run, anomaly, turnaround)
-                    for scen in SCENARIOS:
-                        res, rq, params = out[scen]
-                        pt = point(sat_set, mask, turnaround, alg, scen, res, rq, params, stations, len(psl))
-                        pt["terrain_mask"] = True
-                        terrain_points.append(pt)
-            print(f"{sat_set} terrain mask {mask}: {len(psl)} passes", file=sys.stderr)
-        if sat_set == "real":                     # default configuration, both algorithms, for replay
-            psl = passmod.compute_passes(sats, stations, ts, start, run["horizon_hours"])
-            for alg in ALGORITHMS:
-                out = run_scenarios(alg, psl, reqs, stations, run, anomaly, None)
-                detail[alg] = {
-                    scen: {"contacts": report.contact_rows(out[scen][0]),
-                           "decision_log": report._event_rows(out[scen][0]),
-                           "unfulfilled": [{"req_id": u.req_id, "reason": u.reason}
-                                           for u in out[scen][0].unfulfilled]}
-                    for scen in SCENARIOS}
+        for on in (configured, not configured):
+            for mask in list(MASKS) + [None]:
+                psl = passmod.compute_passes(sats, stations, ts, start, run["horizon_hours"], mask,
+                                             horizons if on else None, geom)
+                for turnaround in ([None] if mask is None else list(TURNAROUNDS)):
+                    for alg in ALGORITHMS:
+                        out = run_scenarios(alg, psl, reqs, stations, run, anomaly, turnaround)
+                        for scen in SCENARIOS:
+                            res, rq, params = out[scen]
+                            pt = point(sat_set, mask, turnaround, alg, scen, res, rq, params, stations, len(psl))
+                            pt["terrain_mask"] = on
+                            if on != configured:
+                                alternate.append(pt)
+                            elif mask is None:
+                                defaults.append(pt)
+                            else:
+                                points.append(pt)
+                        if on == configured and mask is None and sat_set == "real":    # both algorithms, for replay
+                            detail[alg] = {
+                                scen: {"contacts": report.contact_rows(out[scen][0]),
+                                       "decision_log": report._event_rows(out[scen][0]),
+                                       "unfulfilled": [{"req_id": u.req_id, "reason": u.reason}
+                                                       for u in out[scen][0].unfulfilled]}
+                                for scen in SCENARIOS}
+                print(f"{sat_set} {'terrain' if on else 'flat'} mask {mask}: {len(psl)} passes", file=sys.stderr)
 
     assert len(points) == len(MASKS) * len(TURNAROUNDS) * len(ALGORITHMS) * len(SCENARIOS) * len(SETS) == 144
+    assert len(defaults) == len(ALGORITHMS) * len(SCENARIOS) * len(SETS) == 12 and len(alternate) == 156 and detail
     doc = {"schema_version": 1, "labels": [LABEL], "seed": base_run["seed"],
            "axes": {"mask_deg": list(MASKS), "turnaround_s": list(TURNAROUNDS),
                     "algorithm": list(ALGORITHMS), "scenario": list(SCENARIOS), "satellite_set": list(SETS)},
-           "points": points, "default_detail": {"satellite_set": "real", "algorithms": detail},
-           "terrain_points": terrain_points}
+           "terrain_mask": configured, "points": points, "default_points": defaults, "alternate_points": alternate,
+           "default_detail": {"satellite_set": "real", "algorithms": detail}}
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     with open(a.out, "w") as f:
         json.dump(doc, f, sort_keys=True, ensure_ascii=False, separators=(",", ":"))

@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 850" width="880" height="850" font-family="Arial, Helvetica, 'DejaVu Sans', sans-serif">
+<title>act [Activity] DrainRetryQueue</title>
+<rect width="880" height="850" fill="#ffffff"/>
+<polyline points="420.0,79.0 420.0,116.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="420.0,144.0 420.0,181.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="434.0,195.0 708.0,195.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="420.0,209.0 420.0,247.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="420.0,293.0 420.0,322.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="420.0,368.0 420.0,406.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="406.0,420.0 220.0,420.0 220.0,477.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="220.0,523.0 220.0,558.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="434.0,420.0 620.0,420.0 620.0,471.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="606.0,485.0 510.0,485.0 510.0,537.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="634.0,485.0 740.0,485.0 740.0,543.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="510.0,583.0 510.0,630.0 606.0,630.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="740.0,577.0 740.0,630.0 634.0,630.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="620.0,644.0 620.0,673.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="220.0,592.0 220.0,745.0 406.0,745.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="620.0,707.0 620.0,745.0 434.0,745.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="420.0,759.0 420.0,790.0 60.0,790.0 60.0,130.0 406.0,130.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<circle cx="420.0" cy="70.0" r="9" fill="#1f2937" stroke="#1f2937" stroke-width="1.3"/>
+<polygon points="420.0,116.0 434.0,130.0 420.0,144.0 406.0,130.0" fill="#fdf0cc" stroke="#1f2937" stroke-width="1.2"/>
+<polygon points="420.0,181.0 434.0,195.0 420.0,209.0 406.0,195.0" fill="#fdf0cc" stroke="#1f2937" stroke-width="1.2"/>
+<circle cx="720.0" cy="195.0" r="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<circle cx="720.0" cy="195.0" r="6.5" fill="#1f2937" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="315.0" y="247.0" width="210.0" height="46.0" rx="13" fill="#eaf2ff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="420.0" y="266.5" font-size="11" text-anchor="middle" fill="#1f2937">Take next displaced request</text>
+<text x="420.0" y="281.5" font-size="11" text-anchor="middle" fill="#1f2937">(order: priority, req_id)</text>
+<rect x="315.0" y="322.0" width="210.0" height="46.0" rx="13" fill="#eaf2ff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="420.0" y="341.5" font-size="11" text-anchor="middle" fill="#1f2937">Try to place from t_min</text>
+<text x="420.0" y="356.5" font-size="11" text-anchor="middle" fill="#1f2937">(may preempt others)</text>
+<polygon points="420.0,406.0 434.0,420.0 420.0,434.0 406.0,420.0" fill="#fdf0cc" stroke="#1f2937" stroke-width="1.2"/>
+<rect x="120.0" y="477.0" width="200.0" height="46.0" rx="13" fill="#eaf2ff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="220.0" y="496.5" font-size="11" text-anchor="middle" fill="#1f2937">For each new victim:</text>
+<text x="220.0" y="511.5" font-size="11" text-anchor="middle" fill="#1f2937">log 'preempted', queue it</text>
+<rect x="120.0" y="558.0" width="200.0" height="34.0" rx="13" fill="#eaf2ff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="220.0" y="579.0" font-size="11" text-anchor="middle" fill="#1f2937">Log 're-placed'</text>
+<polygon points="620.0,471.0 634.0,485.0 620.0,499.0 606.0,485.0" fill="#fdf0cc" stroke="#1f2937" stroke-width="1.2"/>
+<rect x="440.0" y="537.0" width="140.0" height="46.0" rx="13" fill="#eaf2ff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="510.0" y="556.5" font-size="11" text-anchor="middle" fill="#1f2937">reason =</text>
+<text x="510.0" y="571.5" font-size="11" text-anchor="middle" fill="#1f2937">PREEMPTED</text>
+<rect x="660.0" y="543.0" width="160.0" height="34.0" rx="13" fill="#eaf2ff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="734.0" y="564.0" font-size="11" text-anchor="middle" fill="#1f2937">Assign reason code</text>
+<line x1="806.0" y1="563.0" x2="806.0" y2="572.0" stroke="#1f2937" stroke-width="1.2"/>
+<line x1="800.0" y1="567.0" x2="812.0" y2="567.0" stroke="#1f2937" stroke-width="1.2"/>
+<line x1="800.0" y1="567.0" x2="800.0" y2="572.0" stroke="#1f2937" stroke-width="1.2"/>
+<line x1="812.0" y1="567.0" x2="812.0" y2="572.0" stroke="#1f2937" stroke-width="1.2"/>
+<polygon points="620.0,616.0 634.0,630.0 620.0,644.0 606.0,630.0" fill="#fdf0cc" stroke="#1f2937" stroke-width="1.2"/>
+<rect x="540.0" y="673.0" width="160.0" height="34.0" rx="13" fill="#eaf2ff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="620.0" y="694.0" font-size="11" text-anchor="middle" fill="#1f2937">Log 'rejected'</text>
+<polygon points="420.0,731.0 434.0,745.0 420.0,759.0 406.0,745.0" fill="#fdf0cc" stroke="#1f2937" stroke-width="1.2"/>
+<polygon points="560.0,55.0 840.0,55.0 850.0,65.0 850.0,99.0 560.0,99.0" fill="#fffbea" stroke="#1f2937" stroke-width="1.2"/>
+<line x1="840.0" y1="55.0" x2="840.0" y2="65.0" stroke="#1f2937" stroke-width="1.2"/>
+<line x1="840.0" y1="65.0" x2="850.0" y2="65.0" stroke="#1f2937" stroke-width="1.2"/>
+<text x="568.0" y="73.0" font-size="10.5" text-anchor="start" fill="#1f2937">Called after every request in S1 and S3,</text>
+<text x="568.0" y="88.0" font-size="10.5" text-anchor="start" fill="#1f2937">and after queuing in S2 and S3.</text>
+<polyline points="415.5,106.0 420.0,116.0 424.5,106.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="415.5,171.0 420.0,181.0 424.5,171.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="698.0,199.5 708.0,195.0 698.0,190.5" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="415.5,237.0 420.0,247.0 424.5,237.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="415.5,312.0 420.0,322.0 424.5,312.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="415.5,396.0 420.0,406.0 424.5,396.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="215.5,467.0 220.0,477.0 224.5,467.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="215.5,548.0 220.0,558.0 224.5,548.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="615.5,461.0 620.0,471.0 624.5,461.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="505.5,527.0 510.0,537.0 514.5,527.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="735.5,533.0 740.0,543.0 744.5,533.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="596.0,634.5 606.0,630.0 596.0,625.5" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="644.0,625.5 634.0,630.0 644.0,634.5" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="615.5,663.0 620.0,673.0 624.5,663.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="396.0,749.5 406.0,745.0 396.0,740.5" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="444.0,740.5 434.0,745.0 444.0,749.5" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="396.0,134.5 406.0,130.0 396.0,125.5" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<rect x="293.9" y="188.5" width="106.1" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="398.0" y="199.0" font-size="10.5" text-anchor="end" fill="#1f2937">retry queue empty?</text>
+<rect x="543.8" y="177.5" width="32.4" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="560.0" y="188.0" font-size="10.5" text-anchor="middle" fill="#1f2937">[yes]</text>
+<rect x="426.0" y="217.5" width="26.7" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="428.0" y="228.0" font-size="10.5" text-anchor="start" fill="#1f2937">[no]</text>
+<rect x="398.2" y="441.5" width="43.7" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="420.0" y="452.0" font-size="10.5" text-anchor="middle" fill="#1f2937">placed?</text>
+<rect x="293.8" y="402.5" width="32.4" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="310.0" y="413.0" font-size="10.5" text-anchor="middle" fill="#1f2937">[yes]</text>
+<rect x="511.7" y="402.5" width="26.7" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="525.0" y="413.0" font-size="10.5" text-anchor="middle" fill="#1f2937">[no]</text>
+<rect x="572.6" y="506.5" width="94.7" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="620.0" y="517.0" font-size="10.5" text-anchor="middle" fill="#1f2937">priority victim?</text>
+<rect x="538.8" y="467.5" width="32.4" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="555.0" y="478.0" font-size="10.5" text-anchor="middle" fill="#1f2937">[yes]</text>
+<rect x="676.7" y="467.5" width="26.7" height="13.5" fill="#ffffff" opacity="0.92"/>
+<text x="690.0" y="478.0" font-size="10.5" text-anchor="middle" fill="#1f2937">[no]</text>
+<rect x="8" y="8" width="864" height="834" fill="none" stroke="#1f2937" stroke-width="1.4"/>
+<polygon points="8,8 270.0,8 270.0,24 258.0,36 8,36" fill="#ffffff" stroke="#1f2937" stroke-width="1.4"/>
+<text x="16" y="27" font-size="12.5" font-weight="bold" fill="#1f2937">act [Activity] DrainRetryQueue</text>
+<text x="18" y="832" font-size="10" font-style="italic" fill="#1f2937">Notional system · self-directed practice. Station coordinates are public reference data (CR-01). Script-drawn by model/gen_sysml.py, not a Papyrus export.</text>
+</svg>

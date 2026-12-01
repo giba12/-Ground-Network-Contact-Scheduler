@@ -1,4 +1,4 @@
-"""SCH-001 and SCH-002 with the optional terrain mask (change note CR-02).
+"""SCH-001 and SCH-002 with the terrain mask (change note CR-02, approved 2026-11-30, the configured default).
 
 Notional system · self-directed practice.
 
@@ -125,14 +125,26 @@ def _pair_lists(passes):
     return out
 
 
-def test_SCH_001_terrain_mask_never_adds_visibility(ctx, terrain_passes):
+def test_SCH_001_terrain_is_configured_and_applied_to_the_scheduler_passes(ctx, terrain_passes):
+    """The approved default: terrain_mask is on in run.yaml and the passes the scheduler receives use it."""
+    assert ctx["run"]["terrain_mask"] is True and ctx["horizons"]
+    assert ctx["passes"] == terrain_passes
+
+
+def test_SCH_001_terrain_a_missing_horizons_file_is_an_error_not_a_silent_flat_mask(tmp_path):
+    assert terrain.horizons_for({"terrain_mask": False}, str(tmp_path)) is None
+    with pytest.raises(FileNotFoundError):
+        terrain.horizons_for({"terrain_mask": True}, str(tmp_path))
+
+
+def test_SCH_001_terrain_mask_never_adds_visibility(ctx, flat_passes, terrain_passes):
     """Each terrain pass lies inside a flat-mask pass of the same pair, and the total visible time cannot grow."""
-    flat = _pair_lists(ctx["passes"])
+    flat = _pair_lists(flat_passes)
     for p in terrain_passes:
         assert any(f.aos - 1 <= p.aos and p.los <= f.los + 1 for f in flat[(p.sat_id, p.station_id)]), p
     for sid in ("POGO", "BOSS", "HULA"):
         t = sum(p.los - p.aos for p in terrain_passes if p.station_id == sid)
-        f = sum(p.los - p.aos for p in ctx["passes"] if p.station_id == sid)
+        f = sum(p.los - p.aos for p in flat_passes if p.station_id == sid)
         assert t <= f + 40, (sid, t, f)             # a few seconds of slack for the two methods' AOS/LOS rounding
 
 
@@ -150,20 +162,20 @@ def test_SCH_001_terrain_no_sample_below_the_azimuth_dependent_mask(ctx, terrain
     assert checked > 10000
 
 
-def test_SCH_001_terrain_the_terrain_is_actually_applied_at_pogo(ctx, terrain_passes):
+def test_SCH_001_terrain_the_terrain_is_actually_applied_at_pogo(flat_passes, terrain_passes):
     """At least one POGO pass is shorter than its flat-mask counterpart: the mask is not silently ignored."""
-    flat = {(p.sat_id, p.aos): p for p in ctx["passes"] if p.station_id == "POGO"}
+    flat = {(p.sat_id, p.aos): p for p in flat_passes if p.station_id == "POGO"}
     shorter = [p for p in terrain_passes if p.station_id == "POGO"
                and any(f.aos - 1 <= p.aos and p.los <= f.los + 1 and (p.los - p.aos) < (f.los - f.aos) - 2 for f in flat.values() if f.sat_id == p.sat_id)]
     assert shorter
 
 
-def test_SCH_002_terrain_sweep_matches_the_event_finder_when_the_terrain_is_flat(ctx):
+def test_SCH_002_terrain_sweep_matches_the_event_finder_when_the_terrain_is_flat(ctx, flat_passes):
     """The terrain path (1 s sweep) and the flat path (root finding) agree to the second on a flat horizon."""
     flat_zero = {s.id: np.zeros(360) for s in ctx["stations"]}
     sweep = passmod.compute_passes(ctx["sats"], [s for s in ctx["stations"] if s.id in ("BOSS", "HULA")], ctx["ts"],
                                    ctx["params"].horizon_start, ctx["run"]["horizon_hours"], None, flat_zero)
-    ref = [p for p in ctx["passes"] if p.station_id in ("BOSS", "HULA")]
+    ref = [p for p in flat_passes if p.station_id in ("BOSS", "HULA")]
     a, b = _pair_lists(sweep), _pair_lists(ref)
     assert a.keys() == b.keys() and len(sweep) == len(ref)
     worst = 0

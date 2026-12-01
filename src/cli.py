@@ -24,7 +24,7 @@ def _context(config_dir):
     sats = passmod.build_satellites(records, ts)
     params = config.build_params(run)
     mask = run.get("mask_deg_override")
-    horizons = terrain.load_horizons(config_dir) if run.get("terrain_mask") else None     # optional, CR-02
+    horizons = terrain.horizons_for(run, config_dir)     # CR-02: max(flat mask, terrain horizon) when configured
     psl = passmod.compute_passes(sats, stations, ts, params.horizon_start, run["horizon_hours"], mask, horizons)
     requests, _doc = config.load_requests(config_dir, sats.keys())
     return run, stations, records, sat_info, ts, sats, params, psl, requests
