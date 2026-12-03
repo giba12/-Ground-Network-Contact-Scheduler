@@ -8,6 +8,7 @@
 import argparse
 import json
 import os
+import sys
 import time
 from collections import Counter
 
@@ -15,12 +16,14 @@ from skyfield.api import Loader
 
 from . import config, passes as passmod, report, scheduler, terrain
 
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # project root: data/ and trace/ live here
+
 
 def _context(config_dir):
     run = config.load_run(config_dir)
     stations = config.load_stations(config_dir)
     records, sat_info = config.load_satellite_records(config_dir, run)
-    ts = Loader("data").timescale()
+    ts = Loader(os.path.join(ROOT, "data")).timescale()
     sats = passmod.build_satellites(records, ts)
     params = config.build_params(run)
     mask = run.get("mask_deg_override")
@@ -85,12 +88,17 @@ def run_scenarios(config_dir, out_dir, which=("S1", "S2", "S3")):
     for k, res in results.items():
         report.write_plan_csv(os.path.join(out_dir, f"plan_{k}.csv"), res)
     if set(which) == {"S1", "S2", "S3"}:
+        rvtm_path = os.path.join(ROOT, "trace", "rvtm.csv")
+        rvtm_rows = report.read_rvtm(rvtm_path)
+        if not rvtm_rows:
+            print(f"warning: {rvtm_path} is missing or empty, so bundle.json carries no RVTM rows; "
+                  "run python run_all.py (or pytest and tools/make_rvtm.py) first", file=sys.stderr)
         tracks = passmod.sample_tracks(sats, ts, p1.horizon_start, run["horizon_hours"], run["sample_step_s"])
         report.write_bundle(
             os.path.join(out_dir, "bundle.json"), run=run, sat_info=sat_info, records=records,
             tle=passmod.tle_lines(sats), requests=requests, anomaly=anomaly, passes_=psl,
             tracks=tracks, results=results, summaries=summaries, stations=stations, params=p1,
-            rvtm_rows=report.read_rvtm(os.path.join("trace", "rvtm.csv")))
+            rvtm_rows=rvtm_rows)
     with open(os.path.join(out_dir, "timing.json"), "w") as f:
         json.dump(timing, f, indent=2, sort_keys=True)
     print(f"wrote plan CSVs{' and bundle.json' if set(which) == {'S1', 'S2', 'S3'} else ''} to {out_dir}")
@@ -100,8 +108,8 @@ def main(argv=None):
     p = argparse.ArgumentParser(prog="python -m src.cli", description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("command", choices=["passes", "schedule", "outage", "all"])
-    p.add_argument("--config", default="config")
-    p.add_argument("--out", default="out")
+    p.add_argument("--config", default=os.path.join(ROOT, "config"))
+    p.add_argument("--out", default=os.path.join(ROOT, "out"))
     a = p.parse_args(argv)
     if a.command == "passes":
         cmd_passes(a.config, a.out)

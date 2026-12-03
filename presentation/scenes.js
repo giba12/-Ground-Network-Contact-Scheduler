@@ -331,8 +331,9 @@
       const s1 = detail(alg, "S1"), s2 = detail(alg, "S2"), m1 = Object.fromEntries(s1.contacts.map((c) => [c.request_id, c])), m2 = Object.fromEntries(s2.contacts.map((c) => [c.request_id, c]));
       const old = s1.contacts.filter((c) => c.s >= t0), affected = s1.contacts.filter((c) => c.station === fs && c.e > t0);
       const aborted = s1.contacts.filter((c) => c.station === fs && c.s < t0 && c.e > t0);
-      const moved = old.filter((c) => m2[c.request_id] && (m2[c.request_id].station !== c.station || m2[c.request_id].s !== c.s));
-      const lost = old.filter((c) => !m2[c.request_id]);
+      const changeable = old.concat(aborted);     // same set as report.outage_summary: after t0, plus an aborted in-progress contact
+      const moved = changeable.filter((c) => m2[c.request_id] && (m2[c.request_id].station !== c.station || m2[c.request_id].s !== c.s));
+      const lost = changeable.filter((c) => !m2[c.request_id]);
       const movedSet = new Set(moved.map((c) => c.request_id)), lostSet = new Set(lost.map((c) => c.request_id));
       const ghost = s1.contacts.filter((c) => movedSet.has(c.request_id) || lostSet.has(c.request_id) || aborted.includes(c));
       svgEl = P.gantt({ w0: P.T0, w1: P.T0 + P.HORIZON, contacts: s2.contacts, ghost, mark: (c, g) => (!g && movedSet.has(c.request_id) ? { stroke: "var(--ink)" } : null),

@@ -235,3 +235,9 @@ test("metrics: match the Python metrics stored in presentation/data/bundle.json 
     assert.deepEqual(m.utilization_pct, py.utilization_pct, `${scen} utilization`);
   }
 });
+test("outage: an unknown outage station or a missing t0 is an error, as in Python", () => {
+  const passes = [pass(0, 2000, "SAT", "A")], reqs = [req("R1", 2, 500)], stations = [sta("A")];
+  const base = S.schedule(passes, reqs, stations, params(PW));
+  assert.throws(() => S.replan(base, passes, reqs, stations, params(PW, { outage_station: "NOPE", outage_t0: 300 })), /not a configured station/);
+  assert.throws(() => S.replan(base, passes, reqs, stations, params(PW, { outage_station: "A" })), /outage_t0/);
+});

@@ -224,7 +224,9 @@
   /** S2: station params.outage_station is unavailable from params.outage_t0. */
   function replan(base, passes, requests, stations, params) {
     const fs = params.outage_station, t0 = params.outage_t0;
-    const healthy = passes.filter((p) => p.station_id !== fs), lost = passes.filter((p) => p.station_id === fs);
+    if (!stations.some((s) => s.id === fs)) throw new Error("outage_station " + JSON.stringify(fs) + " is not a configured station");
+    if (t0 === null || t0 === undefined) throw new Error("outage_t0 is not set");
+    const healthy =passes.filter((p) => p.station_id !== fs), lost = passes.filter((p) => p.station_id === fs);
     const st = new State(healthy, lost, requests, stations, params, base.log);
     for (const u of base.unfulfilled) st.reason.set(u.req_id, u.reason);
     const affected = [];

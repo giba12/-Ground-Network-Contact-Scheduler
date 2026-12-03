@@ -23,7 +23,7 @@ EVIDENCE_DIR = os.path.join(ROOT, "trace", "evidence")
 
 @pytest.fixture(autouse=True)
 def _cwd_is_project_root(monkeypatch):
-    """src.cli opens "data" and "trace/rvtm.csv" relative to the project root."""
+    """Tests write relative paths (trace/evidence/...) and expect the project root as working directory."""
     monkeypatch.chdir(ROOT)
 
 
