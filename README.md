@@ -1,271 +1,443 @@
-# Mini A — Ground-Network Contact Scheduler
+<p align="center">
+  <img src="docs/assets/banner.svg" alt="Ground-Network Contact Scheduler: conflict-free 24-hour satellite contact plans, requirements-driven and verified by test" width="100%">
+</p>
 
-**Notional system · self-directed practice.** Station coordinates are public reference data (CR-01);
-mask, turnaround, single antenna and requests are notional.
+<p align="center">
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white">
+  <img alt="skyfield + SGP4" src="https://img.shields.io/badge/orbits-skyfield%20%2B%20SGP4-0b3d91">
+  <img alt="Requirements verified: 10 of 10" src="https://img.shields.io/badge/requirements%20verified-10%2F10-2ea043">
+  <img alt="Requirement tests: 103 of 103 passing" src="https://img.shields.io/badge/requirement%20tests-103%2F103%20passing-2ea043">
+  <img alt="Deterministic: byte-identical plans" src="https://img.shields.io/badge/output-byte--identical-8250df">
+  <img alt="Front end: zero dependencies" src="https://img.shields.io/badge/front%20end-0%20dependencies-f7df1e?logo=javascript&logoColor=black">
+</p>
 
-A scheduling service for a small satellite ground network. It takes satellite orbits, ground-station
-locations and contact requests, and produces a conflict-free 24 h contact plan with metrics, a reason code
-for every request it could not serve, and an ordered decision log.
+<p align="center">
+  <a href="#plain-english">In plain English</a> ·
+  <a href="#recruiters">For recruiters</a> ·
+  <a href="#demo">Demo</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#why">Why it's built this way</a> ·
+  <a href="#results">Results</a> ·
+  <a href="#production">Production impact</a> ·
+  <a href="#quick-start">Quick start</a>
+</p>
 
-| Input | Source |
-|---|---|
-| 6 LEO satellites | Real: a dated CelesTrak snapshot (CARTOSAT-2C/2D/2E, GRUS-1B/1C/1D). Or generated: two planes of three, 550 km, 97.6°. Switch with `satellite_set` in `config/run.yaml`. |
-| 3 ground stations | Public reference coordinates of Satellite Control Network sites: Pituffik (POGO), New Boston (BOSS), Kaena Point (HULA). One antenna each; mask and turnaround are notional. |
-| 80 contact requests | Synthetic, generated once with seed 20261123 (`tools/gen_requests.py`) and committed. Priority 1 = emergency or launch support, 2 = health check, 3 = non-critical (GAO priority-matrix categories). |
+> [!NOTE]
+> **Notional system · self-directed practice.** Station coordinates are public reference data for three Satellite
+> Control Network sites (change note CR-01). The elevation masks, turnaround times, single antenna per site and all
+> contact requests are notional. The terrain horizon is computed from public elevation data and is illustrative.
+> This project is not affiliated with or endorsed by any government agency or operator.
 
-Horizon: 24 h from 2026-11-23T00:00:00Z. All times are UTC.
+---
 
-## How it works
+<a id="plain-english"></a>
+## 🛰️ In plain English
 
-1. **Passes** (`src/passes.py`, skyfield + sgp4): every satellite–station pass above the station's elevation
-   mask. AOS is rounded up and LOS down to whole seconds.
-2. **Scheduling** (`src/scheduler.py`): a pure module, with no skyfield and no file I/O, so it can be tested with
-   synthetic passes. Every decision is an integer comparison and every sort key ends in a unique ID, so the
-   same inputs always give the same plan. A contact lasts exactly the requested minimum and starts at the
-   earliest free second inside the pass, the request window and the antenna's turnaround gap.
-   - **Priority-weighted greedy** (default): requests are placed in priority order, and a request may displace
-     only strictly lower-priority contacts. Displaced requests are re-placed if another slot exists.
-   - **Earliest-start greedy**: the comparison baseline. It never preempts. Set `algorithm` in `config/run.yaml`.
-3. **Reporting** (`src/report.py`): plan CSV, metrics, and `out/bundle.json` for a later interactive
-   presentation.
+Satellites in low Earth orbit can only talk to the ground while they pass over an antenna, usually for **5 to 10
+minutes at a time**. Each antenna can serve **one satellite at a time** and needs a few minutes to reset between
+contacts. Many teams ask for those few minutes, so the requests compete.
 
-Every decision is logged as `considered`, `placed`, `rejected`, `preempted` or `re-placed`. A request left
-unfulfilled gets one reason code: `NO_PASS_IN_WINDOW`, `PASS_TOO_SHORT`, `ANTENNA_CONFLICT`, `PREEMPTED` or
-`STATION_OUTAGE`.
+**This project is the scheduler that decides who gets each slot.** It is a bit like booking a shared meeting room
+whose doors only open when a satellite flies past. Given the satellites' orbits, the antenna locations and a list
+of requests, it:
 
-### Scenarios
+1. **works out when each satellite is visible** from each antenna over the next 24 hours,
+2. **builds a conflict-free plan**, giving urgent (priority-1) work first claim on contested slots,
+3. **explains every decision** and gives a reason code for every request it could not serve, and
+4. **re-plans in milliseconds** when an antenna goes down or an emergency request arrives.
 
-| | Scenario | Behaviour |
+It was built the way aerospace systems are built: stakeholder needs → requirements → a design trade study → code →
+tests that **automatically prove each requirement is met**.
+
+<table>
+  <tr>
+    <td align="center"><b>6</b><br><sub>real LEO satellites<br>(CelesTrak snapshot)</sub></td>
+    <td align="center"><b>3</b><br><sub>ground stations<br>Greenland · New Hampshire · Hawaii</sub></td>
+    <td align="center"><b>80</b><br><sub>contact requests<br>3 priority levels</sub></td>
+    <td align="center"><b>112</b><br><sub>visibility passes<br>in 24 h</sub></td>
+    <td align="center"><b>~3 ms</b><br><sub>to re-plan after an outage<br>(limit: 10 s)</sub></td>
+    <td align="center"><b>10 / 10</b><br><sub>requirements verified<br>by automated tests</sub></td>
+  </tr>
+</table>
+
+---
+
+<a id="recruiters"></a>
+## 👔 For recruiters and hiring managers
+
+### The 30-second version (non-technical)
+
+- **What it is:** a working prototype of the software that schedules communication time between satellites and the
+  ground antennas that control them. This is a real operational problem: a
+  [2023 GAO report (GAO-23-105505)](https://www.gao.gov/products/gao-23-105505) on the U.S. Satellite Control Network
+  found network utilization averaging about 75 % over a decade, above the 70 % commercial standard, and described
+  15,780 "conflict deletes" (schedule changes forced by conflicts) between January 2021 and June 2022.
+- **What it shows:** the full engineering life cycle carried out by one person: defining the problem, writing
+  testable requirements, comparing design options with weighted criteria, building the software, proving it works
+  and presenting the results to both technical and non-technical audiences.
+- **Why it matters:** on the test data, the chosen design served **25–31 percentage points more urgent requests** than
+  the simpler alternative, **with no loss in total requests served**, and every decision is traceable and
+  repeatable, which is what operators need before they trust automation.
+- **How it was run:** as a time-boxed engineering exercise (a planned 8-hour core: 3 h systems engineering, 4 h
+  software, 1 h verification), followed by a separately budgeted interactive presentation.
+
+### Skills demonstrated, and where to find the evidence
+
+| Area | What was done | Evidence in this repo |
 |---|---|---|
-| S1 | Routine 24 h plan | Schedule all 80 requests. |
-| S2 | Station outage | At 06:00Z POGO goes down. Contacts that started before then are frozen, an in-progress POGO contact is aborted, and the rest are replanned without POGO. |
-| S3 | Priority anomaly | At 12:00Z a priority-1 request (A001, N41599, 300 s) arrives. It takes a free slot if one exists, otherwise it preempts the lowest-priority conflicting contact. |
+| **Systems engineering** | Stakeholder needs, concept of operations, 10 "shall" requirements checked against INCOSE-style writing rules, formal change notes | [`docs/conops.md`](docs/conops.md), [`docs/requirements.md`](docs/requirements.md) |
+| **Trade studies and decisions** | Weighted-criteria trade of two algorithms, scored *before* coding, then confirmed with measured data on two datasets | [`docs/trade.md`](docs/trade.md) |
+| **Model-based SE (SysML)** | 15 SysML views: block definition, internal block, activity, sequence, state machine, requirement and parametric | [`model/svg/`](model/svg/README.md) |
+| **Software engineering (Python)** | Modular pipeline, pure-function scheduling core, deterministic integer-time design, CLI | [`src/`](src/) |
+| **Orbital mechanics** | SGP4 propagation of real TLE/OMM data, acquisition/loss-of-signal computation, terrain-aware elevation masks from elevation tiles | [`src/passes.py`](src/passes.py), [`src/terrain.py`](src/terrain.py), [`src/dem.py`](src/dem.py) |
+| **Verification and validation** | 111 pytest tests named by requirement ID; requirements traceability matrix **generated from test results**; evidence files | [`tests/`](tests/), [`trace/rvtm.csv`](trace/rvtm.csv), [`trace/evidence/`](trace/evidence/) |
+| **Cross-language verification** | JavaScript port of the scheduler proven **byte-identical** to Python by golden-file hashes: every grid point, both default configurations and 80 randomized cases (236 in all) | [`presentation/test/`](presentation/test/), [`tools/make_golden.py`](tools/make_golden.py) |
+| **Data visualization and front end** | 11-scene interactive web presentation with no libraries: maps, polar sky plots, Gantt charts, live what-if mode | [`presentation/`](presentation/) |
+| **Technical communication** | Honest labelling (verified against not verified), stated limits, LinkedIn summary for a general audience | this README, [`linkedin/`](linkedin/) |
 
-## Setup
+### For technical reviewers: a 5-minute code tour
 
-Python 3.11 or later.
+1. [`src/scheduler.py`](src/scheduler.py) (~240 lines): the core. No orbit library, no file I/O, integer seconds only.
+   Read `schedule()`, then `replan()` (outage) and `insert()` (anomaly).
+2. [`tests/test_SCH_003_005_synthetic.py`](tests/test_SCH_003_005_synthetic.py): known-answer tests on synthetic
+   passes, possible because the core is pure.
+3. [`tools/make_rvtm.py`](tools/make_rvtm.py): turns `pytest --junitxml` output into the traceability matrix.
+4. [`presentation/scheduler.js`](presentation/scheduler.js) and
+   [`presentation/test/scheduler.test.js`](presentation/test/scheduler.test.js): the line-for-line port and the
+   golden-file test that holds it to Python's output.
+5. [`docs/trade.md`](docs/trade.md): how the algorithm was chosen and then checked against measured data.
+
+---
+
+<a id="demo"></a>
+## 🎬 See it in action
+
+The interactive presentation replays the verified results. Below, six real satellites cross the map while the three
+stations' visibility regions (computed from altitude and the terrain-aware elevation mask) show where contact is
+possible:
+
+<p align="center">
+  <img src="docs/assets/ground-tracks.gif" alt="Animated map: six satellites move along their ground tracks; shaded circles around POGO, BOSS and HULA show where each station can see a satellite" width="100%">
+</p>
+
+And this is what the scheduler does when an urgent request arrives after the plan is already built (scenario S3),
+replayed from the actual output:
+
+<p align="center">
+  <img src="docs/assets/s3-preemption.svg" alt="Animation: a priority-1 request A001 arrives at 12:00Z, displaces priority-3 contact R080 on the POGO antenna, is placed at 12:48:01Z, and R080 is reported unfulfilled with reason PREEMPTED" width="100%">
+</p>
+
+<details>
+<summary><b>📸 More screenshots from the presentation (click to expand)</b></summary>
+
+| | |
+|---|---|
+| **Passes:** polar sky plots per station, with the terrain horizon in grey<br><img src="docs/assets/screenshots/03-passes-sky-plots.png" alt="Polar sky plots of every pass at POGO, BOSS and HULA"> | **Contention:** one Gantt row per antenna; red marks overlapping passes<br><img src="docs/assets/screenshots/04-contention-gantt.png" alt="Gantt chart of passes and contacts on each antenna"> |
+| **S2 outage:** POGO fails at 06:00Z; the plan is rebuilt in milliseconds<br><img src="docs/assets/screenshots/06-s2-outage-replan.png" alt="Outage scene with frozen, moved and lost contacts"> | **S3 anomaly:** the preemption chain from the decision log<br><img src="docs/assets/screenshots/07-s3-anomaly-preemption.png" alt="Anomaly scene with decision chain"> |
+| **Sensitivity:** 144-run parameter grid (mask × turnaround × algorithm × scenario × dataset)<br><img src="docs/assets/screenshots/09-sensitivity-grid.png" alt="Fulfilment against elevation mask and turnaround"> | **V&V:** the generated requirements verification matrix<br><img src="docs/assets/screenshots/10-vv-rvtm.png" alt="Requirements verification table, all passing"> |
+| **What-if mode (labelled *not verified*):** change any parameter and the JavaScript port recomputes live, next to the verified Python result<br><img src="docs/assets/screenshots/11-what-if-mode.png" alt="What-if controls and live results"> | |
+
+</details>
+
+Run it locally with `python3 -m http.server 8000 --directory presentation`, open <http://localhost:8000>, and step
+through the scenes with ← →.
+
+---
+
+<a id="how-it-works"></a>
+## ⚙️ How it works
+
+### Architecture
+
+Python is the system of record. The pipeline is split into separate modules so the scheduling logic can be tested
+on its own, without any orbit computation:
+
+```mermaid
+flowchart LR
+    subgraph IN["Inputs (committed, versioned)"]
+        TLE["🛰️ Satellite elements<br/>CelesTrak snapshot or generated"]
+        ST["📡 Stations<br/>lat/lon/alt, mask, turnaround"]
+        HZ["⛰️ Terrain horizons<br/>from public elevation tiles"]
+        RQ["📝 80 requests<br/>priority, duration, window"]
+    end
+
+    subgraph CORE["Python service"]
+        P["passes.py<br/>SGP4 + skyfield<br/>AOS / TCA / LOS"]
+        S["scheduler.py<br/><b>pure core</b><br/>no I/O · integer seconds"]
+        R["report.py<br/>metrics · CSV · bundle.json"]
+    end
+
+    subgraph OUT["Outputs"]
+        CSV["plan_S1..S3.csv"]
+        B["bundle.json<br/>passes, contacts,<br/>decision log, metrics"]
+    end
+
+    subgraph VV["Verification"]
+        T["pytest<br/>test_SCH_001..010"]
+        M["make_rvtm.py"]
+        RV["rvtm.csv<br/>+ evidence"]
+        G["golden-file test<br/>JS ≡ Python"]
+    end
+
+    WEB["🌐 presentation/<br/>verified replay + what-if"]
+
+    TLE --> P
+    ST --> P
+    HZ --> P
+    P -- passes --> S
+    RQ --> S
+    S -- contacts, log --> R
+    R --> CSV
+    R --> B
+    B --> WEB
+    T --> M --> RV
+    S -. hashed outputs .-> G
+    G -. guards .-> WEB
+```
+
+### The scheduling cycle
+
+Two algorithms are implemented. **Priority-weighted greedy (PW)** is the default; **earliest-start greedy (ES)**
+is the baseline it was traded against.
+
+```mermaid
+flowchart TD
+    A([Requests + passes]) --> B["Sort requests<br/>PW: priority, window end, ID<br/>ES: window start, priority, ID"]
+    B --> C{Next request}
+    C --> D["Find candidate slots:<br/>inside a pass ∩ request window,<br/>≥ min duration, turnaround respected"]
+    D --> E{Free slot?}
+    E -- yes --> F["✅ placed<br/>earliest start, then station ID"]
+    E -- no --> G{"PW only: slot held by<br/>strictly lower priority?"}
+    G -- yes --> H["⚠️ preempt fewest contacts<br/>queue the displaced requests"]
+    H --> F
+    G -- no --> I["❌ rejected with one reason code<br/>NO_PASS_IN_WINDOW · PASS_TOO_SHORT<br/>ANTENNA_CONFLICT · STATION_OUTAGE"]
+    F --> J{Displaced requests queued?}
+    J -- yes --> K["try to re-place<br/>✅ re-placed or ❌ PREEMPTED"]
+    J -- no --> C
+    K --> C
+    I --> C
+    C -- done --> L([Plan + metrics + ordered decision log])
+```
+
+Every step writes an event (`considered`, `placed`, `rejected`, `preempted`, `re-placed`) to an append-only
+**decision log**, so an operator can see exactly why each request ended up where it did.
+
+### Three operational scenarios
+
+| | Scenario | What happens |
+|---|---|---|
+| **S1** | Routine 24 h plan | Schedule all 80 requests from scratch. |
+| **S2** | Station outage | At 06:00Z the busiest station (POGO) goes down. Contacts already executed are frozen, an in-progress contact is aborted, and the rest of the day is re-planned without POGO. |
+| **S3** | Priority anomaly | At 12:00Z an emergency priority-1 request arrives. It takes a free slot if one exists; otherwise it preempts the lowest-priority conflicting contact, which then tries to find another slot. |
+
+<details>
+<summary><b>Life cycle of a single request (state machine)</b></summary>
+
+```mermaid
+stateDiagram-v2
+    [*] --> Queued
+    Queued --> Considered
+    Considered --> Placed: feasible slot found
+    Considered --> Unfulfilled: no feasible slot (reason code)
+    Placed --> Executed: start time passes t₀ / t_a (frozen)
+    Placed --> Preempted: higher-priority request needs the slot
+    Placed --> Queued: in-progress contact aborted by outage
+    Preempted --> Placed: re-placed elsewhere
+    Preempted --> Unfulfilled: no alternative (PREEMPTED)
+    Executed --> [*]
+    Unfulfilled --> [*]
+```
+
+</details>
+
+---
+
+<a id="why"></a>
+## 🧭 Why it's built this way
+
+Every major choice traces back to a stakeholder need or a requirement. The reasoning is recorded in the repository,
+not just in my head.
+
+| Decision | Why | Where it's recorded |
+|---|---|---|
+| **Requirements and trade study before code** | Freezing *what* and *which algorithm* first avoids building the wrong thing. The trade was scored before any code existed, then checked against measurements rather than adjusted to fit them. | [`docs/requirements.md`](docs/requirements.md), [`docs/trade.md`](docs/trade.md) |
+| **Greedy heuristics, not an optimal solver** | The trade criteria weighted priority-1 service (0.4), total service (0.3), **explainability to an operator (0.2)** and runtime (0.1). A greedy rule an operator can follow step by step, which runs in milliseconds, beat an opaque optimum for this use. | Trade study TS-01 |
+| **Pure scheduling core** (no orbit library, no file I/O) | It can be tested with hand-made synthetic passes and known answers, and ported to JavaScript line for line. | [`src/scheduler.py`](src/scheduler.py) |
+| **Integer seconds and total ordering** (every sort key ends in a unique ID) | Ties never depend on input order, so identical inputs give **byte-identical plans** (SCH-009). That makes a plan auditable and the port checkable. | Design decisions DD-1, DD-2 |
+| **Preempt only strictly lower priority, displacing the fewest contacts** | Protects urgent work (SCH-005) without cascades of churn; displaced work is retried before it is reported lost. | DD-3 |
+| **Closed set of five reason codes** | The mission operator needs to know *why* a request failed in order to re-task the same day (SCH-007). | DD-4 |
+| **Frozen, dated data snapshots** | Nothing downloads at run time, so results reproduce from a clean clone. Every data source is listed with URL, date and size. | [`data/MANIFEST.md`](data/MANIFEST.md) |
+| **Traceability matrix generated from test results** | The RVTM cannot claim a pass that the tests did not produce. Tests are named `test_SCH_00N_*` and mapped automatically. | [`tools/make_rvtm.py`](tools/make_rvtm.py) |
+| **Hybrid presentation: verified replay and a labelled what-if mode** | Viewers can explore continuous parameters without the page pretending to be the verified system. A golden-file test blocks the what-if mode if the JavaScript and Python schedulers ever disagree. | Decision D-02 |
+| **Formal change control** | Real station coordinates (CR-01) and the terrain-aware mask (CR-02) were scope changes, so each was recorded, assessed and approved before becoming the default. | [`docs/requirements.md`](docs/requirements.md) §1 |
+
+### Systems engineering flow
+
+```mermaid
+flowchart LR
+    N["Stakeholder needs<br/>operator · scheduler · maintenance"] --> C["ConOps<br/>S1 · S2 · S3"]
+    C --> R["Requirements<br/>SCH-001..010"]
+    R --> T["Trade study<br/>ES vs PW"]
+    T --> D["Design + SysML<br/>15 views"]
+    D --> I["Implementation<br/>Python + JS port"]
+    I --> V["Tests<br/>111 pytest + Node"]
+    V --> M["RVTM<br/>generated"]
+    M -. "verifies" .-> R
+    V -. "confirms scores" .-> T
+    I -. "validates against" .-> C
+```
+
+<details>
+<summary><b>SysML: requirement traceability and one scheduling cycle (click to expand)</b></summary>
+
+<p align="center"><img src="model/svg/07_req_traceability.svg" alt="SysML requirement diagram: SCH-001 to SCH-010 with satisfy and verify relationships" width="100%"></p>
+<p align="center"><img src="model/svg/08_act_schedule_one_cycle.svg" alt="SysML activity diagram of one scheduling cycle" width="100%"></p>
+
+All 15 diagrams are listed in [`model/svg/README.md`](model/svg/README.md). They are drawn by a script
+([`model/gen_sysml.py`](model/gen_sysml.py)) from the code and requirements, so they stay in step with both.
+
+</details>
+
+---
+
+<a id="results"></a>
+## 📊 Results
+
+<p align="center">
+  <img src="docs/assets/results-algorithms.svg" alt="Bar charts: priority-1 requests served, ES 58/42/54 % against PW 83/67/85 % in S1/S2/S3; all requests served equal for both, 74/39/73 %" width="100%">
+</p>
+
+| Real satellite set, priority-weighted | S1 routine | S2 POGO outage | S3 anomaly |
+|---|---|---|---|
+| Requests fulfilled | 59 / 80 (73.8 %) | 31 / 80 (38.8 %) | 59 / 81 (72.8 %) |
+| Priority-1 fulfilled | 10 / 12 (83.3 %) | 8 / 12 (66.7 %) | 11 / 13 (84.6 %) |
+| Utilization POGO / BOSS / HULA | 11.5 / 3.3 / 1.5 % | 2.1 / 3.4 / 2.1 % | 11.4 / 3.3 / 1.5 % |
+| Preemptions | 0 | 5 | 1 |
+
+**Key findings**
+
+- **Priority-weighted wins where it matters.** It serves every priority-1 request that is physically servable in S1.
+  The two it misses have passes too short for the requested duration, so no algorithm could serve them.
+- **No throughput penalty.** Total fulfilment is identical on the real satellite set and 1–2 requests *higher* on the
+  generated set, so the result does not depend on the dataset.
+- **Outage resilience is a network-design question.** Losing the high-latitude site (POGO) halves fulfilment,
+  because each polar orbiter passes over it about 12 times a day against 3–4 at New Boston and 3 at Kaena Point.
+- **Elevation mask matters far more than turnaround.** Across the 144-run grid (S1, real set), raising the mask from 0° to
+  15° cuts fulfilment from about 91 % to 49 %, while turnaround from 60 s to 300 s barely moves it.
+- **Fast:** re-planning takes about 2–3 ms against the 10 s requirement, over 3,000 times inside the limit.
+
+**Verification:** all 10 requirements pass (103 / 103 requirement tests; see [`trace/rvtm.csv`](trace/rvtm.csv)).
+The browser's pass computation agrees with Python's skyfield to within 1 s at every mask, against a ±5 s requirement.
+
+> [!IMPORTANT]
+> These results come from one seeded request set (80 requests) and a load that leaves antennas lightly used
+> (POGO about 12 %). They demonstrate the method, not a general performance claim. See the limits in
+> [`docs/trade.md`](docs/trade.md).
+
+---
+
+<a id="production"></a>
+## 🚀 From prototype to production
+
+### Why a production version matters
+
+Satellite ground networks, government and commercial alike, are **shared, oversubscribed and safety-relevant**.
+A production-grade version of this scheduler would deliver value in five ways:
+
+| Impact | How this prototype demonstrates it |
+|---|---|
+| **More mission data, fewer lost contacts** | Smarter placement recovers contacts that conflict deconfliction would otherwise delete. PW served 3 more urgent requests than ES in S1 at no cost to the total. |
+| **Faster response to failures** | Re-planning after an outage takes milliseconds instead of a manual deconfliction cycle, so operators can act within the same shift. |
+| **Operator trust and auditability** | Every decision is logged with its cause, and identical inputs give byte-identical plans. That is the basis for accrediting and defending an automated schedule. |
+| **Better capital decisions** | Sensitivity analysis shows where an investment pays off. Here, a lower elevation mask or an extra high-latitude antenna buys far more capacity than faster turnaround. |
+| **Lower verification cost** | Requirements traced automatically to tests make every change re-verifiable in minutes, which matters in regulated and defence environments. |
+
+### What would change for production
+
+| Area | Prototype (now) | Production |
+|---|---|---|
+| Scale | 6 satellites, 3 single-antenna sites, 80 requests | Hundreds of satellites, multi-antenna sites, hundreds of requests a day |
+| Algorithm | Greedy with preemption (explainable, ms runtime) | Greedy as the fast first pass, plus an optimization solver (MILP or CP-SAT) benchmarked against it, with the same explainable log |
+| Physics | Elevation mask, terrain horizon, turnaround | Antenna slew dynamics, RF link budget, sun and RF interference keep-outs, maintenance windows |
+| Data | Frozen, dated TLE snapshot | Live element-set ingestion with staleness checks; rolling-horizon re-planning |
+| Interface | CLI, CSV, static web page | Service API, operator UI with approve and override, integration with mission planning systems |
+| Assurance | pytest, generated RVTM, golden-file port test | CI/CD, load and fault-injection testing, security hardening and accreditation |
+
+---
+
+<a id="quick-start"></a>
+## ⚡ Quick start
+
+Requires **Python 3.11+**; Node 18+ only for the JavaScript tests.
 
 ```bash
+git clone https://github.com/giba12/-Ground-Network-Contact-Scheduler.git contact-scheduler
+cd contact-scheduler
 python3 -m venv .venv && . .venv/bin/activate && pip install -r requirements.txt
 ```
 
-The data files are committed or listed in `data/MANIFEST.md`. Nothing is downloaded at run time. Note that
-`data/*.bsp` is git-ignored, so a fresh clone needs `python tools/fetch_ephemeris.py` once (it is only needed
-for the DE421 ephemeris, which the scheduler itself does not use).
-
-## Run
-
-One command runs the tests, builds the RVTM, runs all three scenarios, runs the 144-point parameter grid and
-copies the data the presentation reads:
+Run everything (tests, traceability matrix, three scenarios, 144-point grid and presentation data) with one command:
 
 ```bash
 python run_all.py
 ```
 
-Or individually:
+Or step by step:
 
 ```bash
-python -m pytest --junitxml=results.xml     # 111 tests, about 4 minutes
-python tools/make_rvtm.py                   # results.xml -> trace/rvtm.csv
-python -m src.cli all --config config --out out
+python -m pytest --junitxml=results.xml          # 111 tests, about 4 minutes
+python tools/make_rvtm.py                        # results.xml -> trace/rvtm.csv
+python -m src.cli all --config config --out out  # S1-S3 plans, metrics, bundle.json
+node --test presentation/test/*.test.js          # JS port vs Python golden file
+python3 -m http.server 8000 --directory presentation   # then open http://localhost:8000
 ```
 
-To reproduce the trade-study comparison of the two algorithms (both satellite sets, S1–S3):
+Switch algorithm (`priority_weighted` or `earliest_start`), satellite set (`real` or `generated`) or the terrain
+mask in [`config/run.yaml`](config/run.yaml). Reproduce the trade-study tables with
+`python tools/compare_algorithms.py`, and the README figures with `python tools/make_readme_figures.py`.
 
-```bash
-python tools/compare_algorithms.py [--set real|generated|both] [--runs 30] [--json PATH]
+The **[technical reference](docs/TECHNICAL.md)** documents every input, output, command, presentation scene, the
+terrain-mask method and the JavaScript port in full.
+
+---
+
+## 📁 Repository layout
+
+```text
+├── src/            Python service: passes.py · scheduler.py · report.py · cli.py · terrain.py · dem.py
+├── tests/          111 tests, named by requirement (test_SCH_001_* … test_SCH_010_*)
+├── docs/           ConOps · requirements · trade study · technical reference · README figures
+├── model/          SysML views (15 SVGs) and the script that draws them
+├── config/         stations, satellites (real + generated), requests, run settings, terrain horizons
+├── data/           dated CelesTrak snapshot and MANIFEST of every external source
+├── trace/          generated RVTM and per-requirement evidence files
+├── tools/          data fetch/freeze, request generation, RVTM, grid runs, golden file, figures
+├── presentation/   zero-dependency web presentation, JS scheduler port and its tests
+├── linkedin/       carousel and post summarising the project for a general audience
+└── run_all.py      one command from clean clone to every result
 ```
 
-CLI commands: `passes` (pass counts and smoke check), `schedule` (S1), `outage` (S1 + S2), `all` (S1–S3,
-plan CSVs, `bundle.json`).
+---
 
-## Outputs
+## 🔎 Status and limitations
 
-| File | Content |
-|---|---|
-| `out/plan_S1.csv`, `plan_S2.csv`, `plan_S3.csv` | Contact plan: `satellite,station,start,end,request_id` |
-| `out/bundle.json` | Passes, 30 s ephemeris, requests, contacts, decision logs, metrics and RVTM rows for the presentation (`schema_version` 1) |
-| `out/timing.json` | Wall-clock timings (kept out of the bundle so that the bundle is byte-identical across runs) |
-| `trace/rvtm.csv` | Requirements verification and traceability matrix, generated from `results.xml` |
-| `trace/evidence/` | Evidence files named in the V&V matrix |
+**Done:** ConOps, requirements and trade study; trade-study confirmation on both satellite sets; scheduler with
+outage and anomaly scenarios, decision log and `bundle.json`; tests for SCH-001 to SCH-010 and the generated RVTM;
+terrain-aware mask (CR-02, approved); interactive presentation with a JavaScript port verified against Python.
 
-`out/`, `results.xml` and `data/*.bsp` are git-ignored; regenerate them with `python run_all.py`.
+**Open items, stated plainly:**
 
-## Presentation (verified mode)
+- The requirements are drafts awaiting formal approval (only change note CR-02 is approved).
+- The SysML views are script-drawn from the code; the Papyrus BDD and activity-diagram export named in the brief
+  has not been made.
+- The presentation has been checked in headless Edge, not yet by hand in other browsers.
+- The hours log (`notes/hours.csv`) has not been filled in.
+- Out of scope by design: RF link budget, antenna slew, command content, telemetry processing and operator data.
 
-An interactive, dependency-free web page in `presentation/`: ten scenes that replay the verified results and an
-eleventh, clearly labelled "not verified", that recomputes in the browser. Step with the arrow keys (1–0 jump to
-scenes 1–10); a shared clock drives the map and the Gantt charts. Every scene carries the notional /
-self-directed labels. Browsers block data loading from `file://`, so serve the folder:
+---
 
-```bash
-python3 -m http.server 8000 --directory presentation     # then open http://localhost:8000
-```
-
-| Scene | Shows |
-|---|---|
-| 1 Overview | The problem, the inputs, and what this page is and is not |
-| 2 Map | Ground tracks, station visibility regions (radius from altitude and the mask in each direction, so terrain pulls them in), live satellite positions, approximate day/night |
-| 3 Passes | A polar sky plot per station (azimuth against elevation, with the mask ring and live satellite positions) or every pass as time against maximum elevation (`?passes=elev#3`); passes per day against the expected range |
-| 4 Contention | One Gantt row per antenna: passes, contacts, turnaround, overlapping passes |
-| 5 Algorithms | The decision log replayed one event at a time, earliest-start and priority-weighted side by side |
-| 6 S2 outage | Frozen, moved and lost contacts, and the replan time against the 10 s limit |
-| 7 S3 anomaly | The preemption chain and the contacts that changed |
-| 8 Metrics | Fulfilment, utilization against the 70 % GAO line, preemptions, cross-checked against the Python metrics |
-| 9 Sensitivity | Fulfilment against mask and turnaround over the 144-run grid |
-| 10 V&V | The generated RVTM |
-| 11 What-if (not verified) | Change algorithm, satellite set, mask, turnaround, station positions, request load, outage and anomaly; see fulfilment, utilization and the Gantt recomputed live, next to the verified Python result where one exists |
-
-Data: `presentation/data/` holds `bundle.json` and `timing.json` (copied from `out/`), `grid.json`
-(`tools/run_grid.py`: mask {0, 5, 10, 15°} × turnaround {60, 120, 300 s} × algorithm × scenario × satellite
-set, byte-identical on every run), `ephemeris_generated.json` (30 s positions of the generated set, from the same
-tool) and the Natural Earth 110m coastline (public domain, see `data/MANIFEST.md`). `timing.json` is a
-wall-clock measurement and changes with every run.
-
-The sky-plot arcs come from the same browser geometry as the what-if mode (stored 30 s SGP4 positions,
-interpolated); against skyfield, azimuth differs by 0.011° and elevation by 0.002° at worst on the six passes
-tested (`presentation/test/passes.test.js`, fixture from `tools/make_golden.py`). The pass times are Python's.
-
-### Terrain horizon mask (change note CR-02, approved 2026-11-30)
-
-The brief's stretch goal: the elevation mask follows the terrain horizon. It is recorded as change note CR-02 in
-`docs/requirements.md`, **approved 2026-11-30**, and is **on by default** (`terrain_mask: true` in
-`config/run.yaml`). Set it to `false` to reproduce the flat-mask behaviour. At the default masks the S1 to S3
-fulfilment, priority-1 and utilization figures are unchanged; one contact (R005) starts 8 s later in S1 and S3.
-
-```bash
-python tools/fetch_dem.py        # once: 161 elevation tiles, 15 MB, into data/dem/ (git-ignored)
-python tools/make_horizons.py    # tiles -> config/horizons.json (committed, 6.6 KB)
-```
-
-- **Method:** for every degree of azimuth, march out from the station every 30 m to 20 km and keep the largest
-  angle atan2(h − h₀ − d²/2R, d) (Earth curvature, no refraction, sea level for water). The mask at azimuth az is
-  max(flat mask, horizon(az)). A terrain pass is a run of whole seconds at or above that mask, the same definition
-  as before. `src/dem.py` (tile decoding and horizon), `src/terrain.py` (the run-time mask), `src/passes.py`.
-- **Data:** AWS Terrain Tiles (a mosaic of USGS NED, NASA SRTM, Polar Geospatial Center 5 m and NOAA ETOPO1; per
-  station zoom 11, 12, 12; sources listed in `data/MANIFEST.md`). At 76.5° N the zoom-10 tile is ETOPO1 only
-  (about 1.8 km resolution), so POGO uses zoom 11, which comes from the 5 m polar mosaic.
-- **Check:** the tile pipeline gives BOSS a site height of 166 m against 163.6 m from the independent USGS query.
-- **Result with the notional masks (5°, 10°, 10°):** terrain reaches 6.2° at POGO, 9.7° at BOSS and 7.7° at HULA, so
-  only POGO is affected (14 % of azimuths; 138 s of 36,462 s visible time lost; same 112 passes). Terrain matters
-  when the flat mask is lower: at a 0° mask it removes 11 of 149 passes and fulfilment drops from 77 to 73 requests
-  (real set, priority-weighted, turnaround 120 s). `presentation/data/grid.json` holds the terrain grid in `points` and `default_points`, and the flat-mask runs in `alternate_points`.
-- **Limits:** the published coordinates are not surveyed antenna positions (under 1 km), so the profile is
-  illustrative; the observer height is the DEM height at those coordinates (it differs from the configured
-  altitude by 60 m at POGO and 61 m at HULA); data resolution differs by site; 20 km radius; the 30 m march step
-  quantizes a nearby obstacle (about 0.06° for a wall at 1 km); no refraction; no buildings or antenna structures.
-- **Tests:** `tests/test_SCH_001_terrain_mask.py` (15 tests: PNG decoder against an independent encoder, horizon of
-  a synthetic wall, never more visibility than the flat mask, every second above the azimuth-dependent mask, sweep
-  equal to the event finder on a flat horizon) and the browser passes in `presentation/test/passes.test.js` agree
-  with Python's terrain passes within 1 s at every mask for both satellite sets.
-- **On the page:** terrain is on by default in scenes 2, 3, 9 and 11; scene 3 (`?terrain=0#3`), scene 9 and
-  scene 11 can switch it off for comparison.
-
-To publish the page somewhere that only admits inline CSS and JavaScript (for example as a Claude artifact), build one
-self-contained file with the data beside it: `python tools/build_page.py --out some/dir --title "..."` (run
-`python run_all.py` first so `presentation/data/` is current). The stylesheet follows the viewer's explicit
-light or dark choice as well as the operating system setting.
-
-### What-if mode (scene 11, not verified)
-
-The what-if mode runs entirely in the browser, with no libraries:
-
-1. **Passes** (`presentation/passes.js`): rather than run SGP4 in the browser, it reuses the SGP4 positions that
-   Python already wrote to `bundle.json` (latitude, longitude, height every 30 s), interpolates them to 1 s with a
-   cubic curve, and computes the elevation from any station position geometrically. A pass is a run of whole
-   seconds at or above the mask. This is what makes the mask, station latitude/longitude and satellite set
-   continuous parameters.
-2. **Requests**: the committed 80, or generated with a seed and a priority mix following DD-5. The browser random
-   generator is not Python's, so a seed there is not seed 20261123.
-3. **Scheduling** (`presentation/scheduler.js`): the JavaScript port of `src/scheduler.py`.
-
-How closely it follows Python, measured by `presentation/test/`:
-
-| Check | Result |
-|---|---|
-| Scheduler port vs Python, same passes | Byte-identical plan CSV, decision log and unfulfilled list at all 144 grid points, the default configuration of both sets and 80 randomized cases |
-| Browser passes vs Python passes | Same pass count at every mask 0, 5, 10, 15° and per-station, for both satellite sets; AOS and LOS within 1 s (requirement SCH-002: 5 s) |
-| Plan from browser passes vs plan from Python passes | Same requests served at the same stations in all 156 cases; contact start times differ by at most 1 s (35 of 7,998 contacts differ at all) |
-| The page, all 96 grid configurations (48 with terrain, 48 flat) and the 8 default ones | Fulfilled, priority-1, preemptions and utilization agree with the stored Python result for S1, S2 and S3 (checked in headless Edge) |
-
-So a browser plan is not byte-identical to Python's when its passes come from the browser, which is why the mode
-is labelled "not verified". With "use the stored Python passes" ticked (default real configuration) the page also
-shows that the JavaScript plan CSV is byte-identical to Python's for S1, S2 and S3. Settings can be preset in the
-URL, for example `?wi=set:generated,maskOn:1,mask:5,taOn:1,ta:60#11`.
-
-### JavaScript scheduler port: tests
-
-`presentation/scheduler.js` is a line-for-line port of `src/scheduler.py` (`schedule`, `replan`, `insert`, plus
-`planCsv` and `metrics`). It is pure and uses integer seconds only, so the plan does not depend on input order.
-
-The port is tested for byte-identical output with Python (the brief's golden-file test):
-
-```bash
-python tools/make_golden.py                       # Python scheduler -> presentation/test/golden.json
-node --test presentation/test/*.test.js           # Node 18+, no dependencies (scheduler, passes, what-if)
-```
-
-`golden.json` holds the scheduler inputs and SHA-256 hashes of the Python outputs (plan CSV bytes, decision log,
-unfulfilled list) for all 144 grid points, the default configuration of both satellite sets, and 80 seeded
-randomized cases that exercise preemption, outage and re-placement far more than the real data does (the real S1
-plan has no preemptions). The test also has known-answer tests that mirror the Python ones, boundary tests at
-exactly t₀ and t_a, and a cross-check of the metrics against `bundle.json`. Any difference blocks the what-if mode
-(brief: "Verification of the presentation").
-
-## Results summary
-
-From the run that produced the current RVTM (priority-weighted algorithm, real satellite set):
-
-| | S1 routine | S2 POGO outage | S3 anomaly |
-|---|---|---|---|
-| Requests fulfilled | 59/80 (73.8 %) | 31/80 (38.8 %) | 59/81 (72.8 %) |
-| Priority 1 fulfilled | 10/12 (83.3 %) | 8/12 (66.7 %) | 11/13 (84.6 %) |
-| Utilization POGO / BOSS / HULA | 11.5 / 3.3 / 1.5 % | 2.1 / 3.4 / 2.1 % | 11.4 / 3.3 / 1.5 % |
-| Preemptions | 0 | 5 | 1 |
-
-- **Passes:** 112 over the horizon (POGO 73, BOSS 22, HULA 17).
-- **S2:** 31 POGO contacts were affected; 8 moved and 28 requests were lost. Replanning took about 2.5 ms against
-  the 10 s limit (SCH-006).
-- **S3:** A001 was placed at POGO at 12:48:01Z by preempting R080, which could not be re-placed and is
-  reported as `PREEMPTED`.
-- **Verification:** all 10 requirements have passing tests (103 of 103 requirement tests; the helpers that only write evidence files are not counted). See `trace/rvtm.csv`.
-
-Utilization is far below the GAO 70 % reference line. The notional load of 80 requests does not oversubscribe
-POGO. DD-5 in `docs/requirements.md` allows tuning it, with the change recorded.
-
-## Layout
-
-```
-README.md
-docs/       conops.md requirements.md trade.md
-model/      papyrus_spec.md sysml_tutorial.md bdd_example.svg gen_sysml.py svg/   (script-drawn SysML views;
-            the Papyrus BDD and activity exports are not made)
-config/     run.yaml stations.yaml requests.yaml satellites_real.json satellites_generated.yaml
-src/        model.py config.py passes.py scheduler.py report.py cli.py terrain.py dem.py
-tests/      test_SCH_001_*.py … test_SCH_010_*.py, conftest.py, synth.py
-tools/      fetch_ephemeris.py fetch_gp.py freeze_sats.py make_generated_sats.py gen_requests.py make_rvtm.py compare_algorithms.py run_grid.py make_golden.py fetch_dem.py make_horizons.py build_page.py
-data/       de421.bsp, CelesTrak snapshot, MANIFEST.md
-trace/      rvtm.csv, evidence/
-out/        generated plans and bundle.json
-presentation/ index.html core.js scenes.js style.css scheduler.js passes.js whatif.js data/ test/   (presentation, JS port)
-linkedin/   build_carousel.py, carousel HTML and PDF, post.txt
-notes/      hours.csv
-```
-
-## Status
-
-Done: ConOps, requirements and trade-study drafts; trade-study confirmation on both satellite sets
-(priority-weighted confirmed as the default, TS-01); scheduler with outage and anomaly scenarios, decision log
-and `bundle.json`; tests for SCH-001 to SCH-010; generated RVTM.
-
-Not done yet:
-- The Papyrus BDD and activity diagrams (SVG export).
-- The hours log (`notes/hours.csv`).
-- The requirements are drafts awaiting your approval; they are only frozen once approved.
-- The presentation (verified scenes 1–10 and the what-if
-  scene 11) has only been checked in headless Edge, not by a person clicking through it or in other browsers; the
-  what-if controls were exercised through URL presets, not by dragging sliders.
-- The what-if mode uses the SGP4 positions stored by Python, not satellite.js, so a new satellite set needs
-  positions from Python first. The brief's satellite.js option for the SCH-002 cross-check is not used.
-
-Out of scope: RF link budget, antenna slew dynamics, command content, telemetry processing and operator data.
+<p align="center">
+  <sub><b>Notional system · self-directed practice.</b> Station coordinates are public reference data; masks,
+  turnaround, antenna count and requests are notional. Satellite elements: CelesTrak. Coastlines: Natural Earth
+  (public domain). Elevation: AWS Terrain Tiles (USGS, NASA SRTM, PGC, NOAA); see <a href="data/MANIFEST.md">data/MANIFEST.md</a>.</sub>
+</p>

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 380" width="920" role="img" aria-labelledby="t d" class="root" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id='t'>S3: a priority-1 anomaly request preempts a priority-3 contact at POGO</title>
+<desc id='d'>A001 (priority 1) arrives at 12:00Z. The only free-enough pass of its satellite is held by R080 (priority 3). The scheduler preempts R080, places A001 at 12:48:01Z, finds no other slot for R080 and reports it as PREEMPTED.</desc>
+<defs><pattern id='h' width='5' height='5' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'><line x1='0' y1='0' x2='0' y2='5' stroke='var(--ink2)' stroke-width='1.6'/></pattern></defs>
+<style>
+  .root{--bg:#ffffff;--ink:#1f2328;--ink2:#59636e;--grid:#d1d9e0;--pw:#257de0;--es:#f47230;--bad:#cf222e;--pass:#257de0}
+  @media (prefers-color-scheme: dark){
+    .root{--bg:#0d1117;--ink:#e6edf3;--ink2:#9198a1;--grid:#30363d;--pw:#338ced;--es:#e76624;--bad:#f85149;--pass:#338ced}
+  }
+
+  text{fill:var(--ink)} .m{fill:var(--ink2)} .mono{font-family:ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,monospace}
+  .a{animation-duration:14s;animation-iteration-count:infinite;animation-timing-function:ease-in-out;animation-fill-mode:both}
+  @keyframes ta     {0%,10%{opacity:0} 14%,92%{opacity:1} 100%{opacity:0}}
+  @keyframes card   {0%,12%{opacity:0;transform:translateY(-8px)} 17%,92%{opacity:1;transform:none} 100%{opacity:0}}
+  @keyframes scan   {0%,22%{opacity:0} 26%,40%{opacity:1} 46%,100%{opacity:0}}
+  @keyframes victim {0%,36%{transform:none;opacity:1} 40%{transform:none;opacity:1} 50%,92%{transform:translateY(66px);opacity:.9} 100%{transform:translateY(66px);opacity:0}}
+  @keyframes vring  {0%,32%{opacity:0} 36%,48%{opacity:1} 52%,100%{opacity:0}}
+  @keyframes ghost  {0%,46%{opacity:0} 50%,92%{opacity:1} 100%{opacity:0}}
+  @keyframes drop   {0%,52%{opacity:0;transform:translateY(-70px)} 60%,92%{opacity:1;transform:none} 100%{opacity:0}}
+  @keyframes l1 {0%,22%{opacity:0} 25%,92%{opacity:1} 100%{opacity:0}}
+  @keyframes l2 {0%,38%{opacity:0} 41%,92%{opacity:1} 100%{opacity:0}}
+  @keyframes l3 {0%,56%{opacity:0} 59%,92%{opacity:1} 100%{opacity:0}}
+  @keyframes l4 {0%,68%{opacity:0} 71%,92%{opacity:1} 100%{opacity:0}}
+  @keyframes tag {0%,68%{opacity:0} 72%,92%{opacity:1} 100%{opacity:0}}
+  @media (prefers-reduced-motion: reduce){.a{animation:none!important;opacity:1!important} .victim{transform:translateY(66px)}}
+</style>
+<rect width="920" height="380" rx="12" fill="var(--bg)"/>
+<text x="24" y="34" font-size="18" font-weight="600">Scenario S3: an urgent request arrives after the plan is built</text>
+<text x="24" y="56" font-size="13" class="m">POGO antenna, 12:00–13:10Z, replayed from the verified S3 output. Faint bars: passes · solid: contacts · hatched: 180 s turnaround.</text>
+<line x1="110.0" x2="110.0" y1="92" y2="190" stroke="var(--grid)"/>
+<text x="110.0" y="86" font-size="11" text-anchor="middle" class="m">12:00</text>
+<line x1="221.42857142857142" x2="221.42857142857142" y1="92" y2="190" stroke="var(--grid)"/>
+<text x="221.42857142857142" y="86" font-size="11" text-anchor="middle" class="m">12:10</text>
+<line x1="332.85714285714283" x2="332.85714285714283" y1="92" y2="190" stroke="var(--grid)"/>
+<text x="332.85714285714283" y="86" font-size="11" text-anchor="middle" class="m">12:20</text>
+<line x1="444.2857142857143" x2="444.2857142857143" y1="92" y2="190" stroke="var(--grid)"/>
+<text x="444.2857142857143" y="86" font-size="11" text-anchor="middle" class="m">12:30</text>
+<line x1="555.7142857142857" x2="555.7142857142857" y1="92" y2="190" stroke="var(--grid)"/>
+<text x="555.7142857142857" y="86" font-size="11" text-anchor="middle" class="m">12:40</text>
+<line x1="667.1428571428571" x2="667.1428571428571" y1="92" y2="190" stroke="var(--grid)"/>
+<text x="667.1428571428571" y="86" font-size="11" text-anchor="middle" class="m">12:50</text>
+<line x1="778.5714285714286" x2="778.5714285714286" y1="92" y2="190" stroke="var(--grid)"/>
+<text x="778.5714285714286" y="86" font-size="11" text-anchor="middle" class="m">13:00</text>
+<line x1="890.0" x2="890.0" y1="92" y2="190" stroke="var(--grid)"/>
+<text x="890.0" y="86" font-size="11" text-anchor="middle" class="m">13:10</text>
+<text x="24" y="164" font-size="14" font-weight="600">POGO</text>
+<text x="24" y="180" font-size="11" class="m">1 antenna</text>
+<text x="24" y="231" font-size="12" class="m">Unfulfilled</text>
+<line x1="110" x2="890" y1="198" y2="198" stroke="var(--grid)"/>
+<rect x="110.0" y="116" width="56.27142857142857" height="14" rx="3" fill="var(--pass)" opacity=".22"><title>N41948 pass 11:59:05–12:05:03Z</title></rect>
+<rect x="112.6" y="116" width="111.61428571428573" height="14" rx="3" fill="var(--pass)" opacity=".22"><title>N47936 pass 12:00:14–12:10:15Z</title></rect>
+<rect x="387.64285714285717" y="116" width="74.65714285714284" height="14" rx="3" fill="var(--pass)" opacity=".22"><title>N42767 pass 12:24:55–12:31:37Z</title></rect>
+<rect x="645.0428571428572" y="116" width="82.64285714285711" height="14" rx="3" fill="var(--pass)" opacity=".22"><title>N41599 pass 12:48:01–12:55:26Z</title></rect>
+<rect x="750.3428571428572" y="116" width="110.12857142857149" height="14" rx="3" fill="var(--pass)" opacity=".22"><title>N47934 pass 12:57:28–13:07:21Z</title></rect>
+<rect class="a" style="animation-name:scan" x="642.0428571428572" y="112" width="88.64285714285711" height="22" rx="5" fill="none" stroke="var(--pw)" stroke-width="2"/>
+<text class="a" style="animation-name:scan" x="686.3642857142858" y="106" font-size="11.5" text-anchor="middle">N41599 pass in A001's window</text>
+<g >
+<rect x="168.31428571428572" y="150" width="33.428571428571416" height="22" fill="url(#h)" opacity=".6"/>
+<rect x="112.6" y="150" width="55.71428571428572" height="22" rx="4" fill="var(--ink2)"/>
+<text x="140.45714285714286" y="188" font-size="11.5" text-anchor="middle">R001 · P2</text>
+</g>
+<g >
+<rect x="432.2142857142857" y="150" width="33.42857142857139" height="22" fill="url(#h)" opacity=".6"/>
+<rect x="387.64285714285717" y="150" width="44.571428571428555" height="22" rx="4" fill="var(--ink2)"/>
+<text x="409.92857142857144" y="188" font-size="11.5" text-anchor="middle">R028 · P1</text>
+</g>
+<g >
+<rect x="806.0571428571428" y="150" width="33.428571428571445" height="22" fill="url(#h)" opacity=".6"/>
+<rect x="750.3428571428572" y="150" width="55.714285714285666" height="22" rx="4" fill="var(--ink2)"/>
+<text x="778.2" y="188" font-size="11.5" text-anchor="middle">R065 · P2</text>
+</g>
+<rect x="645.0428571428572" y="150" width="66.85714285714278" height="22" rx="4" fill="none" stroke="var(--ink2)" stroke-dasharray="3 2" class="a" style="animation-name:ghost"/>
+<g class="a victim" style="animation-name:victim"><rect x="645.0428571428572" y="150" width="66.85714285714278" height="22" rx="4" fill="var(--es)"/><rect class="a" style="animation-name:vring" x="641.0428571428572" y="146" width="74.85714285714278" height="30" rx="6" fill="none" stroke="var(--bad)" stroke-width="2.5"/><text x="678.4714285714285" y="188" font-size="11.5" text-anchor="middle">R080 · P3</text><text class="a" style="animation-name:tag" x="719.9" y="165" font-size="11.5" font-weight="600" fill="var(--bad)">PREEMPTED · no other slot</text></g>
+<g class="a" style="animation-name:drop"><rect x="645.0428571428572" y="150" width="55.714285714285666" height="22" rx="4" fill="var(--pw)" stroke="var(--ink)" stroke-width="1.5"/><text x="672.9000000000001" y="188" font-size="11.5" font-weight="600" text-anchor="middle">A001 · P1</text></g>
+<g class="a" style="animation-name:ta"><line x1="110.0" x2="110.0" y1="92" y2="198" stroke="var(--bad)" stroke-width="2"/><text x="116.0" y="104" font-size="11" fill="var(--bad)">t_a 12:00Z</text></g>
+<g class="a" style="animation-name:card"><rect x="180.0" y="96" width="330" height="22" rx="11" fill="none" stroke="var(--pw)" stroke-width="1.5"/><text x="194.0" y="111.5" font-size="12">Anomaly A001 · priority 1 · 300 s · window 12:00–14:00Z</text></g>
+<text x="110" y="280" font-size="12" font-weight="600">Decision log (bundle.json)</text>
+<text class="a mono" style="animation-name:l1" x="110" y="302" font-size="12"><tspan class="m">161</tspan>  <tspan font-weight="600">considered</tspan> A001</text>
+<text class="a mono" style="animation-name:l2" x="110" y="321" font-size="12"><tspan class="m">162</tspan>  <tspan font-weight="600">preempted</tspan> R080 POGO 12:48:01Z [PREEMPTED_BY:A001]</text>
+<text class="a mono" style="animation-name:l3" x="110" y="340" font-size="12"><tspan class="m">163</tspan>  <tspan font-weight="600">placed</tspan> A001 POGO 12:48:01Z</text>
+<text class="a mono" style="animation-name:l4" x="110" y="359" font-size="12"><tspan class="m">164</tspan>  <tspan font-weight="600">rejected</tspan> R080 [PREEMPTED]</text>
+</svg>
