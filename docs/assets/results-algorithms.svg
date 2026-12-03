@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 420" width="920" role="img" aria-labelledby="t d" class="root" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+<title id='t'>Priority-weighted scheduling serves more priority-1 requests at no cost to the total</title>
+<desc id='d'>S1 routine: priority-1 ES 58.3% vs PW 83.3%, all ES 73.8% vs PW 73.8%; S2 outage: priority-1 ES 41.7% vs PW 66.7%, all ES 38.8% vs PW 38.8%; S3 anomaly: priority-1 ES 53.8% vs PW 84.6%, all ES 72.8% vs PW 72.8%</desc>
+<style>
+  .root{--bg:#ffffff;--ink:#1f2328;--ink2:#59636e;--grid:#d1d9e0;--pw:#257de0;--es:#f47230;--bad:#cf222e;--pass:#257de0}
+  @media (prefers-color-scheme: dark){
+    .root{--bg:#0d1117;--ink:#e6edf3;--ink2:#9198a1;--grid:#30363d;--pw:#338ced;--es:#e76624;--bad:#f85149;--pass:#338ced}
+  }
+text{fill:var(--ink)}.m{fill:var(--ink2)}</style>
+<rect width="920" height="420" rx="12" fill="var(--bg)"/>
+<text x="30" y="38" font-size="19" font-weight="600">Priority-weighted scheduling protects the urgent work</text>
+<text x="30" y="62" font-size="13.5" class="m">Same 80 requests, same passes, real satellite set. Only the algorithm differs. Values are the verified Python results.</text>
+<rect x="30" y="76" width="12" height="12" rx="3" fill="var(--es)"/>
+<text x="48" y="86.5" font-size="13">Earliest-start greedy (ES)</text>
+<rect x="258.6" y="76" width="12" height="12" rx="3" fill="var(--pw)"/>
+<text x="276.6" y="86.5" font-size="13">Priority-weighted greedy (PW)</text>
+<text x="60" y="124" font-size="14" font-weight="600">Priority-1 requests served</text>
+<line x1="60" x2="440" y1="362.0" y2="362.0" stroke="var(--grid)" stroke-width="1.5"/>
+<text x="52" y="366.0" font-size="11" text-anchor="end" class="m">0%</text>
+<line x1="60" x2="440" y1="304.5" y2="304.5" stroke="var(--grid)" stroke-width="1"/>
+<text x="52" y="308.5" font-size="11" text-anchor="end" class="m">25%</text>
+<line x1="60" x2="440" y1="247.0" y2="247.0" stroke="var(--grid)" stroke-width="1"/>
+<text x="52" y="251.0" font-size="11" text-anchor="end" class="m">50%</text>
+<line x1="60" x2="440" y1="189.5" y2="189.5" stroke="var(--grid)" stroke-width="1"/>
+<text x="52" y="193.5" font-size="11" text-anchor="end" class="m">75%</text>
+<line x1="60" x2="440" y1="132.0" y2="132.0" stroke="var(--grid)" stroke-width="1"/>
+<text x="52" y="136.0" font-size="11" text-anchor="end" class="m">100%</text>
+<path d="M97.33333333333334,362 V231.91 Q97.33333333333334,227.91 101.33333333333334,227.91 H117.33333333333334 Q121.33333333333334,227.91 121.33333333333334,231.91 V362 Z" fill="var(--es)"><title>Earliest-start greedy (ES) · S1 routine · 58.3% (7/12)</title></path>
+<text x="109.33333333333334" y="221.91" font-size="11.5" font-weight="600" text-anchor="middle">58</text>
+<path d="M125.33333333333334,362 V174.41 Q125.33333333333334,170.41 129.33333333333334,170.41 H145.33333333333334 Q149.33333333333334,170.41 149.33333333333334,174.41 V362 Z" fill="var(--pw)"><title>Priority-weighted greedy (PW) · S1 routine · 83.3% (10/12)</title></path>
+<text x="137.33333333333334" y="164.41" font-size="11.5" font-weight="600" text-anchor="middle">83</text>
+<text x="123.33333333333334" y="382" font-size="12.5" text-anchor="middle">S1 routine</text>
+<path d="M224.00000000000003,362 V270.09 Q224.00000000000003,266.09 228.00000000000003,266.09 H244.00000000000003 Q248.00000000000003,266.09 248.00000000000003,270.09 V362 Z" fill="var(--es)"><title>Earliest-start greedy (ES) · S2 outage · 41.7% (5/12)</title></path>
+<text x="236.00000000000003" y="260.09" font-size="11.5" font-weight="600" text-anchor="middle">42</text>
+<path d="M252.00000000000003,362 V212.59 Q252.00000000000003,208.59 256.0,208.59 H272.0 Q276.0,208.59 276.0,212.59 V362 Z" fill="var(--pw)"><title>Priority-weighted greedy (PW) · S2 outage · 66.7% (8/12)</title></path>
+<text x="264.0" y="202.59" font-size="11.5" font-weight="600" text-anchor="middle">67</text>
+<text x="250.00000000000003" y="382" font-size="12.5" text-anchor="middle">S2 outage</text>
+<path d="M350.6666666666667,362 V242.26000000000002 Q350.6666666666667,238.26000000000002 354.6666666666667,238.26000000000002 H370.6666666666667 Q374.6666666666667,238.26000000000002 374.6666666666667,242.26000000000002 V362 Z" fill="var(--es)"><title>Earliest-start greedy (ES) · S3 anomaly · 53.8% (7/13)</title></path>
+<text x="362.6666666666667" y="232.26000000000002" font-size="11.5" font-weight="600" text-anchor="middle">54</text>
+<path d="M378.6666666666667,362 V171.42000000000002 Q378.6666666666667,167.42000000000002 382.6666666666667,167.42000000000002 H398.6666666666667 Q402.6666666666667,167.42000000000002 402.6666666666667,171.42000000000002 V362 Z" fill="var(--pw)"><title>Priority-weighted greedy (PW) · S3 anomaly · 84.6% (11/13)</title></path>
+<text x="390.6666666666667" y="161.42000000000002" font-size="11.5" font-weight="600" text-anchor="middle">85</text>
+<text x="376.6666666666667" y="382" font-size="12.5" text-anchor="middle">S3 anomaly</text>
+<text x="510" y="124" font-size="14" font-weight="600">All requests served</text>
+<line x1="510" x2="890" y1="362.0" y2="362.0" stroke="var(--grid)" stroke-width="1.5"/>
+<text x="502" y="366.0" font-size="11" text-anchor="end" class="m">0%</text>
+<line x1="510" x2="890" y1="304.5" y2="304.5" stroke="var(--grid)" stroke-width="1"/>
+<text x="502" y="308.5" font-size="11" text-anchor="end" class="m">25%</text>
+<line x1="510" x2="890" y1="247.0" y2="247.0" stroke="var(--grid)" stroke-width="1"/>
+<text x="502" y="251.0" font-size="11" text-anchor="end" class="m">50%</text>
+<line x1="510" x2="890" y1="189.5" y2="189.5" stroke="var(--grid)" stroke-width="1"/>
+<text x="502" y="193.5" font-size="11" text-anchor="end" class="m">75%</text>
+<line x1="510" x2="890" y1="132.0" y2="132.0" stroke="var(--grid)" stroke-width="1"/>
+<text x="502" y="136.0" font-size="11" text-anchor="end" class="m">100%</text>
+<path d="M547.3333333333334,362 V196.26 Q547.3333333333334,192.26 551.3333333333334,192.26 H567.3333333333334 Q571.3333333333334,192.26 571.3333333333334,196.26 V362 Z" fill="var(--es)"><title>Earliest-start greedy (ES) · S1 routine · 73.8% (59/80)</title></path>
+<text x="559.3333333333334" y="186.26" font-size="11.5" font-weight="600" text-anchor="middle">74</text>
+<path d="M575.3333333333334,362 V196.26 Q575.3333333333334,192.26 579.3333333333334,192.26 H595.3333333333334 Q599.3333333333334,192.26 599.3333333333334,196.26 V362 Z" fill="var(--pw)"><title>Priority-weighted greedy (PW) · S1 routine · 73.8% (59/80)</title></path>
+<text x="587.3333333333334" y="186.26" font-size="11.5" font-weight="600" text-anchor="middle">74</text>
+<text x="573.3333333333334" y="382" font-size="12.5" text-anchor="middle">S1 routine</text>
+<path d="M674.0,362 V276.76 Q674.0,272.76 678.0,272.76 H694.0 Q698.0,272.76 698.0,276.76 V362 Z" fill="var(--es)"><title>Earliest-start greedy (ES) · S2 outage · 38.8% (31/80)</title></path>
+<text x="686.0" y="266.76" font-size="11.5" font-weight="600" text-anchor="middle">39</text>
+<path d="M702.0,362 V276.76 Q702.0,272.76 706.0,272.76 H722.0 Q726.0,272.76 726.0,276.76 V362 Z" fill="var(--pw)"><title>Priority-weighted greedy (PW) · S2 outage · 38.8% (31/80)</title></path>
+<text x="714.0" y="266.76" font-size="11.5" font-weight="600" text-anchor="middle">39</text>
+<text x="700.0" y="382" font-size="12.5" text-anchor="middle">S2 outage</text>
+<path d="M800.6666666666667,362 V198.56 Q800.6666666666667,194.56 804.6666666666667,194.56 H820.6666666666667 Q824.6666666666667,194.56 824.6666666666667,198.56 V362 Z" fill="var(--es)"><title>Earliest-start greedy (ES) · S3 anomaly · 72.8% (59/81)</title></path>
+<text x="812.6666666666667" y="188.56" font-size="11.5" font-weight="600" text-anchor="middle">73</text>
+<path d="M828.6666666666667,362 V198.56 Q828.6666666666667,194.56 832.6666666666667,194.56 H848.6666666666667 Q852.6666666666667,194.56 852.6666666666667,198.56 V362 Z" fill="var(--pw)"><title>Priority-weighted greedy (PW) · S3 anomaly · 72.8% (59/81)</title></path>
+<text x="840.6666666666667" y="188.56" font-size="11.5" font-weight="600" text-anchor="middle">73</text>
+<text x="826.6666666666667" y="382" font-size="12.5" text-anchor="middle">S3 anomaly</text>
+<text x="30" y="402" font-size="12.5" class="m">PW serves 25–31 points more priority-1 requests in every scenario with the same total. One seeded request set; see docs/trade.md for limits.</text>
+</svg>
