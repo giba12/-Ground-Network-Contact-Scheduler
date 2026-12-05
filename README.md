@@ -6,7 +6,7 @@
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB?logo=python&logoColor=white">
   <img alt="skyfield + SGP4" src="https://img.shields.io/badge/orbits-skyfield%20%2B%20SGP4-0b3d91">
   <img alt="Requirements verified: 10 of 10" src="https://img.shields.io/badge/requirements%20verified-10%2F10-2ea043">
-  <img alt="Requirement tests: 103 of 103 passing" src="https://img.shields.io/badge/requirement%20tests-103%2F103%20passing-2ea043">
+  <img alt="Requirement tests: 106 of 106 passing" src="https://img.shields.io/badge/requirement%20tests-106%2F106%20passing-2ea043">
   <img alt="Deterministic: byte-identical plans" src="https://img.shields.io/badge/output-byte--identical-8250df">
   <img alt="Front end: zero dependencies" src="https://img.shields.io/badge/front%20end-0%20dependencies-f7df1e?logo=javascript&logoColor=black">
 </p>
@@ -90,7 +90,7 @@ tests that **automatically prove each requirement is met**.
 | **Model-based SE (SysML)** | 15 SysML views: block definition, internal block, activity, sequence, state machine, requirement and parametric | [`model/svg/`](model/svg/README.md) |
 | **Software engineering (Python)** | Modular pipeline, pure-function scheduling core, deterministic integer-time design, CLI | [`src/`](src/) |
 | **Orbital mechanics** | SGP4 propagation of real TLE/OMM data, acquisition/loss-of-signal computation, terrain-aware elevation masks from elevation tiles | [`src/passes.py`](src/passes.py), [`src/terrain.py`](src/terrain.py), [`src/dem.py`](src/dem.py) |
-| **Verification and validation** | 111 pytest tests named by requirement ID; requirements traceability matrix **generated from test results**; evidence files | [`tests/`](tests/), [`trace/rvtm.csv`](trace/rvtm.csv), [`trace/evidence/`](trace/evidence/) |
+| **Verification and validation** | 117 pytest tests, named by requirement ID where they verify one; requirements traceability matrix **generated from test results**; evidence files | [`tests/`](tests/), [`trace/rvtm.csv`](trace/rvtm.csv), [`trace/evidence/`](trace/evidence/) |
 | **Cross-language verification** | JavaScript port of the scheduler proven **byte-identical** to Python by golden-file hashes: every grid point, both default configurations and 80 randomized cases (236 in all) | [`presentation/test/`](presentation/test/), [`tools/make_golden.py`](tools/make_golden.py) |
 | **Data visualization and front end** | 11-scene interactive web presentation with no libraries: maps, polar sky plots, Gantt charts, live what-if mode | [`presentation/`](presentation/) |
 | **Technical communication** | Honest labelling (verified against not verified), stated limits, LinkedIn summary for a general audience | this README, [`linkedin/`](linkedin/) |
@@ -280,7 +280,7 @@ flowchart LR
     R --> T["Trade study<br/>ES vs PW"]
     T --> D["Design + SysML<br/>15 views"]
     D --> I["Implementation<br/>Python + JS port"]
-    I --> V["Tests<br/>111 pytest + Node"]
+    I --> V["Tests<br/>117 pytest + Node"]
     V --> M["RVTM<br/>generated"]
     M -. "verifies" .-> R
     V -. "confirms scores" .-> T
@@ -326,7 +326,7 @@ All 15 diagrams are listed in [`model/svg/README.md`](model/svg/README.md). They
   15° cuts fulfilment from about 91 % to 49 %, while turnaround from 60 s to 300 s barely moves it.
 - **Fast:** re-planning takes about 2–3 ms against the 10 s requirement, over 3,000 times inside the limit.
 
-**Verification:** all 10 requirements pass (103 / 103 requirement tests; see [`trace/rvtm.csv`](trace/rvtm.csv)).
+**Verification:** all 10 requirements pass (106 / 106 requirement tests; see [`trace/rvtm.csv`](trace/rvtm.csv)).
 The browser's pass computation agrees with Python's skyfield to within 1 s at every mask, against a ±5 s requirement.
 
 > [!IMPORTANT]
@@ -385,7 +385,7 @@ python run_all.py
 Or step by step:
 
 ```bash
-python -m pytest --junitxml=results.xml          # 111 tests, about 4 minutes
+python -m pytest --junitxml=results.xml          # 117 tests, about 4 minutes
 python tools/make_rvtm.py                        # results.xml -> trace/rvtm.csv
 python -m src.cli all --config config --out out  # S1-S3 plans, metrics, bundle.json
 node --test presentation/test/*.test.js          # JS port vs Python golden file
@@ -405,7 +405,7 @@ terrain-mask method and the JavaScript port in full.
 
 ```text
 ├── src/            Python service: passes.py · scheduler.py · report.py · cli.py · terrain.py · dem.py
-├── tests/          111 tests, named by requirement (test_SCH_001_* … test_SCH_010_*)
+├── tests/          117 tests: test_SCH_001_* … test_SCH_010_* by requirement, plus test_cli_paths.py
 ├── docs/           ConOps · requirements · trade study · technical reference · README figures
 ├── model/          SysML views (15 SVGs) and the script that draws them
 ├── config/         stations, satellites (real + generated), requests, run settings, terrain horizons
