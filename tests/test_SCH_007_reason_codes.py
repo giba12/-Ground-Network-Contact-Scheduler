@@ -59,6 +59,48 @@ def test_SCH_007_code_STATION_OUTAGE():
     assert [(u.req_id, u.reason) for u in res.unfulfilled] == [("R1", "STATION_OUTAGE")]
 
 
+def test_SCH_007_outage_recodes_an_already_unserved_request_that_only_the_failed_station_could_take():
+    """R2 lost the antenna to R1 in the base plan. After the outage no station is left for it, so it is not a conflict."""
+    stations = [station("A"), station("B")]
+    passes = [mk_pass(1000, 1500, station_id="A")]
+    reqs = [req("R1"), req("R2")]
+    base = scheduler.schedule(passes, reqs, stations, params())
+    assert [(u.req_id, u.reason) for u in base.unfulfilled] == [("R2", "ANTENNA_CONFLICT")]
+    res = scheduler.replan(base, passes, reqs, stations, params(outage_station="A", outage_t0=500))
+    assert [(u.req_id, u.reason) for u in res.unfulfilled] == [("R1", "STATION_OUTAGE"), ("R2", "STATION_OUTAGE")]
+    assert [(e.event, e.req_id, e.reason) for e in res.log[len(base.log):]][-1] == ("rejected", "R2", "STATION_OUTAGE")
+
+
+def test_SCH_007_outage_keeps_the_code_of_a_request_whose_passes_were_already_over():
+    stations = [station("A")]
+    passes, reqs = [mk_pass(0, 500, station_id="A")], [req("R1"), req("R2")]
+    base = scheduler.schedule(passes, reqs, stations, params())
+    res = scheduler.replan(base, passes, reqs, stations, params(outage_station="A", outage_t0=1000))
+    assert [(u.req_id, u.reason) for u in res.unfulfilled] == [("R2", "ANTENNA_CONFLICT")]
+
+
+def test_SCH_007_outage_keeps_the_code_when_a_healthy_station_still_has_a_slot():
+    stations = [station("A"), station("B")]
+    passes = [mk_pass(0, 500, station_id="A"), mk_pass(0, 500, station_id="B")]
+    reqs = [req("R1"), req("R2"), req("R3")]
+    base = scheduler.schedule(passes, reqs, stations, params())
+    res = scheduler.replan(base, passes, reqs, stations, params(outage_station="A", outage_t0=0))
+    assert [(u.req_id, u.reason) for u in res.unfulfilled] == [("R1", "ANTENNA_CONFLICT"), ("R3", "ANTENNA_CONFLICT")]
+
+
+def test_SCH_007_real_outage_plan_reports_station_outage_wherever_only_the_failed_station_is_left(ctx, scen):
+    p2, result = scen["p2"], scen["results"]["S2"]
+    by_id = {r.req_id: r for r in ctx["requests"]}
+    wrong = []
+    for u in result.unfulfilled:
+        r = by_id[u.req_id]
+        left = {p.station_id for p in ctx["passes"] if p.sat_id == r.sat_id
+                and min(p.los, r.window_end) - max(p.aos, r.window_start, p2.outage_t0) >= r.min_duration_s}
+        if left == {p2.outage_station} and u.reason != "STATION_OUTAGE":
+            wrong.append((u.req_id, u.reason))
+    assert not wrong
+
+
 def test_SCH_007_all_five_codes_are_covered_by_this_file():
     covered = {"NO_PASS_IN_WINDOW", "PASS_TOO_SHORT", "ANTENNA_CONFLICT", "PREEMPTED", "STATION_OUTAGE"}
     assert covered == set(REASON_CODES)

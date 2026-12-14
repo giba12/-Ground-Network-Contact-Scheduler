@@ -431,10 +431,10 @@ none of these appear as blocks.
 
 | Item | Status |
 |---|---|
-| ConOps, requirements, trade study | Drafted. Requirements are not frozen until approved. Change note CR-02 (terrain mask) is approved. |
+| ConOps, requirements, trade study | Requirements approved 2026-12-14 (after change note CR-02, approved 2026-11-30). ConOps and trade study drafted. |
 | Scheduler, scenarios S1–S3, decision log, `bundle.json` | Built, with the terrain-aware mask on by default. |
 | Web presentation | Built: verified scenes and a what-if mode labelled "not verified". |
-| Tests SCH-001..010 and the RVTM | 117 Python tests and 50 browser-code tests pass; 106 of 106 requirement tests in the generated RVTM. |
+| Tests SCH-001..010 and the RVTM | 122 Python tests and 51 browser-code tests pass; 111 of 111 requirement tests in the generated RVTM. |
 | Results (priority-weighted, real satellites) | S1 59/80 fulfilled (priority 1: 10/12); S2 31/80; S3 59/81, with 1 preemption. |
 | **Papyrus BDD and activity diagram (SVG export)** | **Not done.** This is what the tutorial is for. The script-drawn views in `svg/` are not Papyrus exports. |
 

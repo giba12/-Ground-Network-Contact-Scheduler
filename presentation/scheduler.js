@@ -243,6 +243,14 @@
       st.retry.push(st.req.get(c.req_id));
     }
     st.drain(t0);
+    // A request unserved in the base plan keeps its code, unless the outage took the last station that could serve it.
+    for (const u of base.unfulfilled) {
+      const r = st.req.get(u.req_id);
+      if (u.reason !== "STATION_OUTAGE" && st.failReason(r, t0) === "STATION_OUTAGE") {
+        st.reason.set(r.req_id, "STATION_OUTAGE");
+        st.event("rejected", r, null, "STATION_OUTAGE");
+      }
+    }
     return st.result();
   }
 

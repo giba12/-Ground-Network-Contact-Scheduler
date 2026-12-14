@@ -69,7 +69,7 @@ python run_all.py
 Or individually:
 
 ```bash
-python -m pytest --junitxml=results.xml     # 117 tests, about 4 minutes
+python -m pytest --junitxml=results.xml     # 122 tests, about 5 minutes
 python tools/make_rvtm.py                   # results.xml -> trace/rvtm.csv
 python -m src.cli all --config config --out out
 ```
@@ -232,10 +232,10 @@ From the run that produced the current RVTM (priority-weighted algorithm, real s
   the 10 s limit (SCH-006).
 - **S3:** A001 was placed at POGO at 12:48:01Z by preempting R080, which could not be re-placed and is
   reported as `PREEMPTED`.
-- **Verification:** all 10 requirements have passing tests (106 of 106 requirement tests; the helpers that only write evidence files are not counted). See `trace/rvtm.csv`.
+- **Verification:** all 10 requirements have passing tests (111 of 111 requirement tests; the helpers that only write evidence files are not counted). See `trace/rvtm.csv`.
 
 Utilization is far below the GAO 70 % reference line. The notional load of 80 requests does not oversubscribe
-POGO. DD-5 in `docs/requirements.md` allows tuning it, with the change recorded.
+POGO, and DD-5 in `docs/requirements.md` treats that line as a comparison only.
 
 ## Layout
 
@@ -257,13 +257,12 @@ linkedin/   build_carousel.py, carousel HTML and PDF, post.txt
 
 ## Status
 
-Done: ConOps, requirements and trade-study drafts; trade-study confirmation on both satellite sets
+Done: ConOps and trade-study drafts; requirements (approved 2026-12-14); trade-study confirmation on both satellite sets
 (priority-weighted confirmed as the default, TS-01); scheduler with outage and anomaly scenarios, decision log
 and `bundle.json`; tests for SCH-001 to SCH-010; generated RVTM.
 
 Not done yet:
 - The Papyrus BDD and activity diagrams (SVG export).
-- The requirements are drafts awaiting your approval; they are only frozen once approved.
 - The presentation (verified scenes 1–10 and the what-if
   scene 11) has only been checked in headless Edge, not by a person clicking through it or in other browsers; the
   what-if controls were exercised through URL presets, not by dragging sliders.

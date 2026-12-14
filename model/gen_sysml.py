@@ -227,7 +227,7 @@ def pkg_model():
         return Node(x, y + 20, 240, 90)
 
     ctx = package(40, 60, "Context", ["SchedulingContext (ibd)", "actors and use cases"], EXT)
-    req = package(330, 60, "Requirements", ["SCH-001 to SCH-010", "(draft, not yet approved)"], RED)
+    req = package(330, 60, "Requirements", ["SCH-001 to SCH-010", "(approved 2026-12-14)"], RED)
     ver = package(620, 60, "Verification", ["test cases test_SCH_*", "parametric constraints"], AMBER)
     data = package(40, 270, "DataTypes", ["data blocks, enumerations", "value type Time"], GREEN)
     struct = package(330, 270, "Structure", ["Orchestrator and its parts", "(bdd, ibd)"], BLUE)
@@ -577,7 +577,7 @@ def req_traceability():
             a, b = n.l(), reqs[t].r()
             d.dep(a, b)
             d.label((a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 3, "«verify»", 10)
-    d.note(40, 190, 240, ["Requirements are drafts,", "not yet approved (CR-02", "is approved).", "StationCatalog supports",
+    d.note(40, 190, 240, ["Requirements approved", "2026-12-14.", "StationCatalog supports",
                           "SCH-001 and SCH-003 with", "flat mask and turnaround."])
     d.save()
 
@@ -740,7 +740,7 @@ def act_reason():
 
 # ======================================================================== 11. replan
 def act_replan():
-    d = Diagram("11_act_replan_outage", "act", "Activity", "ReplanAfterOutage (S2)", 880, 950)
+    d = Diagram("11_act_replan_outage", "act", "Activity", "ReplanAfterOutage (S2)", 880, 1030)
     ini = d.initial(420, 65)
     a1 = d.action(420, 125, "Split passes into healthy\nand lost (failed station)", 260)
     a2 = d.action(420, 200, "Continue the S1 log; keep reasons\nof already unfulfilled requests", 260)
@@ -772,11 +772,13 @@ def act_replan():
     a3 = d.action(420, 645, "Sort affected by (priority, req_id)", 260)
     a4 = d.action(420, 720, "For each: log 'preempted' with reason\nSTATION_OUTAGE; queue it", 260)
     a5 = d.action(420, 800, "Drain retry queue from t0", 260, rake=True)
-    fin = d.final(420, 870)
+    a6 = d.action(420, 880, "Unserved before, and only the failed\nstation left: STATION_OUTAGE", 260)
+    fin = d.final(420, 950)
     d.flow(m.b(), a3.t())
     d.flow(a3.b(), a4.t())
     d.flow(a4.b(), a5.t())
-    d.flow(a5.b(), fin.t())
+    d.flow(a5.b(), a6.t())
+    d.flow(a6.b(), fin.t())
     d.note(590, 770, 265, ["Previously unfulfilled requests", "are not retried. Must finish",
                            "within 10 s (SCH-006)."])
     d.save()
