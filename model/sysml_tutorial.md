@@ -434,10 +434,9 @@ none of these appear as blocks.
 | ConOps, requirements, trade study | Drafted. Requirements are not frozen until approved. Change note CR-02 (terrain mask) is approved. |
 | Scheduler, scenarios S1–S3, decision log, `bundle.json` | Built, with the terrain-aware mask on by default. |
 | Web presentation | Built: verified scenes and a what-if mode labelled "not verified". |
-| Tests SCH-001..010 and the RVTM | 111 Python tests and 49 browser-code tests pass; 103 of 103 requirement tests in the generated RVTM. |
+| Tests SCH-001..010 and the RVTM | 117 Python tests and 50 browser-code tests pass; 106 of 106 requirement tests in the generated RVTM. |
 | Results (priority-weighted, real satellites) | S1 59/80 fulfilled (priority 1: 10/12); S2 31/80; S3 59/81, with 1 preemption. |
 | **Papyrus BDD and activity diagram (SVG export)** | **Not done.** This is what the tutorial is for. The script-drawn views in `svg/` are not Papyrus exports. |
-| `notes/hours.csv` | Not done. |
 
 ## A.11 Block-to-code map
 

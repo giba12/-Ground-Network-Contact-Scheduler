@@ -69,7 +69,7 @@ python run_all.py
 Or individually:
 
 ```bash
-python -m pytest --junitxml=results.xml     # 111 tests, about 4 minutes
+python -m pytest --junitxml=results.xml     # 117 tests, about 4 minutes
 python tools/make_rvtm.py                   # results.xml -> trace/rvtm.csv
 python -m src.cli all --config config --out out
 ```
@@ -232,7 +232,7 @@ From the run that produced the current RVTM (priority-weighted algorithm, real s
   the 10 s limit (SCH-006).
 - **S3:** A001 was placed at POGO at 12:48:01Z by preempting R080, which could not be re-placed and is
   reported as `PREEMPTED`.
-- **Verification:** all 10 requirements have passing tests (103 of 103 requirement tests; the helpers that only write evidence files are not counted). See `trace/rvtm.csv`.
+- **Verification:** all 10 requirements have passing tests (106 of 106 requirement tests; the helpers that only write evidence files are not counted). See `trace/rvtm.csv`.
 
 Utilization is far below the GAO 70 % reference line. The notional load of 80 requests does not oversubscribe
 POGO. DD-5 in `docs/requirements.md` allows tuning it, with the change recorded.
@@ -253,7 +253,6 @@ trace/      rvtm.csv, evidence/
 out/        generated plans and bundle.json
 presentation/ index.html core.js scenes.js style.css scheduler.js passes.js whatif.js data/ test/   (presentation, JS port)
 linkedin/   build_carousel.py, carousel HTML and PDF, post.txt
-notes/      hours.csv
 ```
 
 ## Status
@@ -264,7 +263,6 @@ and `bundle.json`; tests for SCH-001 to SCH-010; generated RVTM.
 
 Not done yet:
 - The Papyrus BDD and activity diagrams (SVG export).
-- The hours log (`notes/hours.csv`).
 - The requirements are drafts awaiting your approval; they are only frozen once approved.
 - The presentation (verified scenes 1–10 and the what-if
   scene 11) has only been checked in headless Edge, not by a person clicking through it or in other browsers; the

@@ -200,7 +200,11 @@ def schedule(passes, requests, stations, params):
 def replan(base, passes, requests, stations, params):
     """S2: station params.outage_station is unavailable from params.outage_t0."""
     fs, t0 = params.outage_station, params.outage_t0
-    healthy = [p for p in passes if p.station_id != fs]
+    if fs not in {s.id for s in stations}:
+        raise ValueError(f"outage_station {fs!r} is not a configured station")
+    if t0 is None:
+        raise ValueError("outage_t0 is not set")
+    healthy =[p for p in passes if p.station_id != fs]
     lost = [p for p in passes if p.station_id == fs]
     st = _State(healthy, lost, requests, stations, params, base.log)
     for u in base.unfulfilled:

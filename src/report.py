@@ -67,17 +67,23 @@ def metrics(result, requests, stations, params):
 
 
 def outage_summary(base, replanned, params):
-    """S2: how many contacts moved or were lost after t0. The replan time limit is 10 s (SCH-006)."""
-    t0 = params.outage_t0
-    old = {c.req_id: c for c in base.contacts if c.start >= t0}
+    """S2: how many contacts moved or were lost after t0. The replan time limit is 10 s (SCH-006).
+
+    `moved` and `lost` cover every base contact the replan could change: those starting at or after t0, and a
+    contact in progress on the failed station at t0, which replan() aborts and returns to the queue.
+    """
+    t0, fs = params.outage_t0, params.outage_station
+    after = [c for c in base.contacts if c.start >= t0]
+    aborted = [c for c in base.contacts if c.station_id == fs and c.start < t0 < c.end]
+    changeable = {c.req_id: c for c in after + aborted}
     new = {c.req_id: c for c in replanned.contacts}
-    affected = sum(1 for c in base.contacts if c.station_id == params.outage_station and c.end > t0)
+    affected = sum(1 for c in base.contacts if c.station_id == fs and c.end > t0)
     return {
-        "station": params.outage_station, "t0": iso(t0),
-        "contacts_after_t0_in_base_plan": len(old),
+        "station": fs, "t0": iso(t0),
+        "contacts_after_t0_in_base_plan": len(after),
         "affected_by_outage": affected,
-        "moved": sum(1 for r, c in old.items() if r in new and new[r] != c),
-        "lost": sum(1 for r in old if r not in new),
+        "moved": sum(1 for r, c in changeable.items() if r in new and new[r] != c),
+        "lost": sum(1 for r in changeable if r not in new),
         "replan_time_limit_s": 10,
     }
 
@@ -88,10 +94,14 @@ def _event_rows(result):
             for e in result.log]
 
 
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
 def _git_commit():
+    """Short commit of the project repository, whatever the current directory is."""
     try:
         return subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True,
-                              text=True, check=True).stdout.strip()
+                              text=True, check=True, cwd=ROOT).stdout.strip()
     except Exception:
         return "unknown"
 

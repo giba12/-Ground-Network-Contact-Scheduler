@@ -6,7 +6,9 @@ unchanged. Notional system · self-directed practice.
 """
 import time
 
-from src import scheduler
+import pytest
+
+from src import report, scheduler
 from synth import mk_pass, params, req, station
 
 LIMIT_S = 10.0
@@ -91,3 +93,35 @@ def test_evidence_sch006(scen, evidence):
     evidence("sch006.txt",
              f"SCH-006: outage at {p2.outage_station} t0={p2.outage_t0}; replan {scen['replan_s'] * 1000:.2f} ms "
              f"(limit {LIMIT_S:.0f} s); contacts S1={len(s1.contacts)} S2={len(s2.contacts)}")
+
+
+def test_SCH_006_outage_summary_counts_an_aborted_in_progress_contact_as_moved():
+    """An in-progress contact that replan() aborts and re-places elsewhere counts as moved (not silently dropped)."""
+    stations = [station("A"), station("B")]
+    passes = [mk_pass(0, 2000, station_id="A"), mk_pass(1000, 2000, station_id="B")]
+    reqs = [req("R1", dur=500, window_end=3000)]
+    p2 = params(outage_station="A", outage_t0=300)
+    base = scheduler.schedule(passes, reqs, stations, params())
+    s = report.outage_summary(base, scheduler.replan(base, passes, reqs, stations, p2), p2)
+    assert (s["contacts_after_t0_in_base_plan"], s["affected_by_outage"], s["moved"], s["lost"]) == (0, 1, 1, 0)
+
+
+def test_SCH_006_outage_summary_counts_an_aborted_in_progress_contact_as_lost():
+    stations = [station("A"), station("B")]
+    passes = [mk_pass(0, 2000, station_id="A")]
+    reqs = [req("R1", dur=500)]
+    p2 = params(outage_station="A", outage_t0=300)
+    base = scheduler.schedule(passes, reqs, stations, params())
+    s = report.outage_summary(base, scheduler.replan(base, passes, reqs, stations, p2), p2)
+    assert (s["affected_by_outage"], s["moved"], s["lost"]) == (1, 0, 1)
+
+
+def test_SCH_006_unknown_outage_station_is_an_error():
+    """A typo in the outage station must not turn the replan into a silent no-op."""
+    stations = [station("A")]
+    passes, reqs = [mk_pass(0, 2000, station_id="A")], [req("R1", dur=500)]
+    base = scheduler.schedule(passes, reqs, stations, params())
+    with pytest.raises(ValueError, match="not a configured station"):
+        scheduler.replan(base, passes, reqs, stations, params(outage_station="NOPE", outage_t0=300))
+    with pytest.raises(ValueError, match="outage_t0"):
+        scheduler.replan(base, passes, reqs, stations, params(outage_station="A"))
