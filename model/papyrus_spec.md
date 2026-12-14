@@ -99,7 +99,8 @@ itself, so keeping a `RequestQueue` lane for **Order requests** is a modelling c
         - No → **Reject**, log `rejected` with the reason code from the ladder below.
    4. Reason-code ladder (a chain of decisions that always ends in one code): `ANTENNA_CONFLICT` if some usable
       pass was long enough; else `STATION_OUTAGE` if only a failed station's passes were long enough; else
-      `PASS_TOO_SHORT` if any pass overlapped the window; else `NO_PASS_IN_WINDOW`.
+      `PASS_TOO_SHORT` if any pass overlapped the window; else `NO_PASS_IN_WINDOW`. After an outage replan, a
+      request that was already unserved changes to `STATION_OUTAGE` if only the failed station is left for it.
    5. Retry queue (runs after every request, not once at the end): take displaced requests in (priority,
       `req_id`) order and **find another slot**: placed again (log `re-placed`) or rejected (log `rejected`,
       reason `PREEMPTED`). Then return to the top of the loop.

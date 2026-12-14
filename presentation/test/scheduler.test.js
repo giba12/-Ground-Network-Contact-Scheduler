@@ -158,6 +158,13 @@ test("reason codes: NO_PASS_IN_WINDOW, PASS_TOO_SHORT, STATION_OUTAGE (SCH-007)"
   const r = S.replan(base, passes, reqs, [sta()], params(PW, { outage_station: "STA", outage_t0: 500 }));
   assert.deepEqual(unf(r), [["R1", "STATION_OUTAGE"]]);
 });
+test("reason codes: an outage recodes an unserved request that only the failed station could take (SCH-007)", () => {
+  const stations = [sta("A"), sta("B")], passes = [pass(1000, 1500, "SAT", "A")], reqs = [req("R1", 2, 400), req("R2", 2, 400)];
+  const base = S.schedule(passes, reqs, stations, params(PW));
+  assert.deepEqual(unf(base), [["R2", "ANTENNA_CONFLICT"]]);
+  const r = S.replan(base, passes, reqs, stations, params(PW, { outage_station: "A", outage_t0: 500 }));
+  assert.deepEqual(unf(r), [["R1", "STATION_OUTAGE"], ["R2", "STATION_OUTAGE"]]);
+});
 test("outage: executed contacts stay, the rest moves to the healthy station (SCH-006)", () => {
   const stations = [sta("A"), sta("B")];
   const passes = [pass(0, 600, "SAT", "A"), pass(1000, 1600, "SAT", "A"), pass(1200, 1800, "SAT", "B")];

@@ -105,6 +105,15 @@ def test_SCH_005_priority_1_preempts_placed_priority_3():
     assert [(u.req_id, u.reason) for u in res.unfulfilled] == [("R3", "PREEMPTED")]
 
 
+def test_SCH_005_a_contact_that_has_started_is_not_taken_by_a_higher_priority_request():
+    """The exception in SCH-005: R3 started at 0, so a priority-1 request arriving at 100 cannot displace it."""
+    base = scheduler.schedule([mk_pass(0, 500)], [req("R3", priority=3)], [station()], params())
+    res = scheduler.insert(base, [mk_pass(0, 500)], [req("R3", priority=3)], [station()], params(anomaly_t=100),
+                           req("A1", priority=1))
+    assert [c.req_id for c in res.contacts] == ["R3"]
+    assert [(u.req_id, u.reason) for u in res.unfulfilled] == [("A1", "ANTENNA_CONFLICT")]
+
+
 def test_SCH_005_equal_priority_is_never_preempted():
     p = params(anomaly_t=0)
     base = scheduler.schedule([mk_pass(0, 500)], [req("R1", priority=2)], [station()], params())

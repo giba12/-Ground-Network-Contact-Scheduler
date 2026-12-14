@@ -38,6 +38,6 @@ that file when the code changes.
   implements them as such.
 - The terrain mask (CR-02, approved 2026-11-30) is part of the configured design. `TerrainHorizon` is drawn with
   multiplicity 0..1 because `terrain_mask: false` in `config/run.yaml` switches it off; the default is on.
-- The requirements are drafts that have not been approved. Only change note CR-02 is approved.
+- The requirements were approved by the project owner on 2026-12-14.
 - SE-4 in the project plan asks for a Papyrus BDD and activity diagram. These SVGs can guide that work but do
   not replace it.

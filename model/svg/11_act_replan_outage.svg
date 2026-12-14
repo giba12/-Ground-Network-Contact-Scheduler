@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 950" width="880" height="950" font-family="Arial, Helvetica, 'DejaVu Sans', sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 1030" width="880" height="1030" font-family="Arial, Helvetica, 'DejaVu Sans', sans-serif">
 <title>act [Activity] ReplanAfterOutage (S2)</title>
-<rect width="880" height="950" fill="#ffffff"/>
+<rect width="880" height="1030" fill="#ffffff"/>
 <rect x="80.0" y="240.0" width="720.0" height="360.0" rx="14" fill="none" stroke="#1f2937" stroke-width="1.3" stroke-dasharray="6,4"/>
 <text x="92.0" y="258.0" font-size="11" text-anchor="start" fill="#1f2937" font-style="italic">«iterative»  for each S1 contact</text>
 <polyline points="420.0,74.0 420.0,102.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
@@ -16,7 +16,8 @@
 <polyline points="420.0,579.0 420.0,628.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
 <polyline points="420.0,662.0 420.0,697.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
 <polyline points="420.0,743.0 420.0,783.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
-<polyline points="420.0,817.0 420.0,858.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="420.0,817.0 420.0,857.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="420.0,903.0 420.0,938.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
 <circle cx="420.0" cy="65.0" r="9" fill="#1f2937" stroke="#1f2937" stroke-width="1.3"/>
 <rect x="290.0" y="102.0" width="260.0" height="46.0" rx="13" fill="#eaf2ff" stroke="#1f2937" stroke-width="1.3"/>
 <text x="420.0" y="121.5" font-size="11" text-anchor="middle" fill="#1f2937">Split passes into healthy</text>
@@ -45,8 +46,11 @@
 <line x1="530.0" y1="807.0" x2="542.0" y2="807.0" stroke="#1f2937" stroke-width="1.2"/>
 <line x1="530.0" y1="807.0" x2="530.0" y2="812.0" stroke="#1f2937" stroke-width="1.2"/>
 <line x1="542.0" y1="807.0" x2="542.0" y2="812.0" stroke="#1f2937" stroke-width="1.2"/>
-<circle cx="420.0" cy="870.0" r="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
-<circle cx="420.0" cy="870.0" r="6.5" fill="#1f2937" stroke="#1f2937" stroke-width="1.3"/>
+<rect x="290.0" y="857.0" width="260.0" height="46.0" rx="13" fill="#eaf2ff" stroke="#1f2937" stroke-width="1.3"/>
+<text x="420.0" y="876.5" font-size="11" text-anchor="middle" fill="#1f2937">Unserved before, and only the failed</text>
+<text x="420.0" y="891.5" font-size="11" text-anchor="middle" fill="#1f2937">station left: STATION_OUTAGE</text>
+<circle cx="420.0" cy="950.0" r="12" fill="#ffffff" stroke="#1f2937" stroke-width="1.3"/>
+<circle cx="420.0" cy="950.0" r="6.5" fill="#1f2937" stroke="#1f2937" stroke-width="1.3"/>
 <polygon points="590.0,770.0 845.0,770.0 855.0,780.0 855.0,829.0 590.0,829.0" fill="#fffbea" stroke="#1f2937" stroke-width="1.2"/>
 <line x1="845.0" y1="770.0" x2="845.0" y2="780.0" stroke="#1f2937" stroke-width="1.2"/>
 <line x1="845.0" y1="780.0" x2="855.0" y2="780.0" stroke="#1f2937" stroke-width="1.2"/>
@@ -66,7 +70,8 @@
 <polyline points="415.5,618.0 420.0,628.0 424.5,618.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
 <polyline points="415.5,687.0 420.0,697.0 424.5,687.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
 <polyline points="415.5,773.0 420.0,783.0 424.5,773.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
-<polyline points="415.5,848.0 420.0,858.0 424.5,848.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="415.5,847.0 420.0,857.0 424.5,847.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
+<polyline points="415.5,928.0 420.0,938.0 424.5,928.0" fill="none" stroke="#1f2937" stroke-width="1.2"/>
 <text x="420.0" y="276.0" font-size="10.5" text-anchor="middle" fill="#1f2937"></text>
 <rect x="442.0" y="270.5" width="179.8" height="13.5" fill="#ffffff" opacity="0.92"/>
 <text x="444.0" y="281.0" font-size="10.5" text-anchor="start" fill="#1f2937">on failed station and end &gt; t0?</text>
@@ -80,8 +85,8 @@
 <text x="228.0" y="481.0" font-size="10.5" text-anchor="start" fill="#1f2937">[yes]</text>
 <rect x="296.7" y="427.5" width="26.7" height="13.5" fill="#ffffff" opacity="0.92"/>
 <text x="310.0" y="438.0" font-size="10.5" text-anchor="middle" fill="#1f2937">[no]</text>
-<rect x="8" y="8" width="864" height="934" fill="none" stroke="#1f2937" stroke-width="1.4"/>
+<rect x="8" y="8" width="864" height="1014" fill="none" stroke="#1f2937" stroke-width="1.4"/>
 <polygon points="8,8 326.0,8 326.0,24 314.0,36 8,36" fill="#ffffff" stroke="#1f2937" stroke-width="1.4"/>
 <text x="16" y="27" font-size="12.5" font-weight="bold" fill="#1f2937">act [Activity] ReplanAfterOutage (S2)</text>
-<text x="18" y="932" font-size="10" font-style="italic" fill="#1f2937">Notional system · self-directed practice. Station coordinates are public reference data (CR-01). Script-drawn by model/gen_sysml.py, not a Papyrus export.</text>
+<text x="18" y="1012" font-size="10" font-style="italic" fill="#1f2937">Notional system · self-directed practice. Station coordinates are public reference data (CR-01). Script-drawn by model/gen_sysml.py, not a Papyrus export.</text>
 </svg>

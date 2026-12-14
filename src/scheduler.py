@@ -222,6 +222,12 @@ def replan(base, passes, requests, stations, params):
         st.event("preempted", st.req[c.req_id], c, reason="STATION_OUTAGE")
         st.retry.append(st.req[c.req_id])
     st.drain(t0)
+    # A request unserved in the base plan keeps its code, unless the outage took the last station that could serve it.
+    for u in base.unfulfilled:
+        r = st.req[u.req_id]
+        if u.reason != "STATION_OUTAGE" and st.fail_reason(r, t0) == "STATION_OUTAGE":
+            st.reason[r.req_id] = "STATION_OUTAGE"
+            st.event("rejected", r, reason="STATION_OUTAGE")
     return st.result()
 
 
