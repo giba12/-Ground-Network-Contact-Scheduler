@@ -431,7 +431,6 @@ terrain-aware mask (CR-02, approved); interactive presentation with a JavaScript
 - The SysML views are script-drawn from the code; the Papyrus BDD and activity-diagram export named in the brief
   has not been made.
 - The presentation has been checked in headless Edge, not yet by hand in other browsers.
-- The hours log (`notes/hours.csv`) has not been filled in.
 - Out of scope by design: RF link budget, antenna slew, command content, telemetry processing and operator data.
 
 ---

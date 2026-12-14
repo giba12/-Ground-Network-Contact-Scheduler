@@ -437,7 +437,6 @@ none of these appear as blocks.
 | Tests SCH-001..010 and the RVTM | 117 Python tests and 50 browser-code tests pass; 106 of 106 requirement tests in the generated RVTM. |
 | Results (priority-weighted, real satellites) | S1 59/80 fulfilled (priority 1: 10/12); S2 31/80; S3 59/81, with 1 preemption. |
 | **Papyrus BDD and activity diagram (SVG export)** | **Not done.** This is what the tutorial is for. The script-drawn views in `svg/` are not Papyrus exports. |
-| `notes/hours.csv` | Not done. |
 
 ## A.11 Block-to-code map
 
