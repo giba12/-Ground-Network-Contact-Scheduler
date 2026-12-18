@@ -93,7 +93,7 @@ tests that **automatically prove each requirement is met**.
 | **Verification and validation** | 122 pytest tests, named by requirement ID where they verify one; requirements traceability matrix **generated from test results**; evidence files | [`tests/`](tests/), [`trace/rvtm.csv`](trace/rvtm.csv), [`trace/evidence/`](trace/evidence/) |
 | **Cross-language verification** | JavaScript port of the scheduler proven **byte-identical** to Python by golden-file hashes: every grid point, both default configurations and 80 randomized cases (236 in all) | [`presentation/test/`](presentation/test/), [`tools/make_golden.py`](tools/make_golden.py) |
 | **Data visualization and front end** | 11-scene interactive web presentation with no libraries: maps, polar sky plots, Gantt charts, live what-if mode | [`presentation/`](presentation/) |
-| **Technical communication** | Honest labelling (verified against not verified), stated limits, a general audience | this README, [`linkedin/`](linkedin/) |
+| **Technical communication** | Honest labelling (verified against not verified), stated limits, a general audience | this README
 
 ### For technical reviewers: a 5-minute code tour
 
@@ -352,17 +352,6 @@ A production-grade version of this scheduler would deliver value in five ways:
 | **Better capital decisions** | Sensitivity analysis shows where an investment pays off. Here, a lower elevation mask or an extra high-latitude antenna buys far more capacity than faster turnaround. |
 | **Lower verification cost** | Requirements traced automatically to tests make every change re-verifiable in minutes, which matters in regulated and defence environments. |
 
-### What would change for production
-
-| Area | Prototype (now) | Production |
-|---|---|---|
-| Scale | 6 satellites, 3 single-antenna sites, 80 requests | Hundreds of satellites, multi-antenna sites, hundreds of requests a day |
-| Algorithm | Greedy with preemption (explainable, ms runtime) | Greedy as the fast first pass, plus an optimization solver (MILP or CP-SAT) benchmarked against it, with the same explainable log |
-| Physics | Elevation mask, terrain horizon, turnaround | Antenna slew dynamics, RF link budget, sun and RF interference keep-outs, maintenance windows |
-| Data | Frozen, dated TLE snapshot | Live element-set ingestion with staleness checks; rolling-horizon re-planning |
-| Interface | CLI, CSV, static web page | Service API, operator UI with approve and override, integration with mission planning systems |
-| Assurance | pytest, generated RVTM, golden-file port test | CI/CD, load and fault-injection testing, security hardening and accreditation |
-
 ---
 
 <a id="quick-start"></a>
@@ -413,7 +402,6 @@ terrain-mask method and the JavaScript port in full.
 ├── trace/          generated RVTM and per-requirement evidence files
 ├── tools/          data fetch/freeze, request generation, RVTM, grid runs, golden file, figures
 ├── presentation/   zero-dependency web presentation, JS scheduler port and its tests
-├── linkedin/       carousel and post summarising the project for a general audience
 └── run_all.py      one command from clean clone to every result
 ```
 
