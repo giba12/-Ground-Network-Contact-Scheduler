@@ -93,7 +93,7 @@ tests that **automatically prove each requirement is met**.
 | **Verification and validation** | 122 pytest tests, named by requirement ID where they verify one; requirements traceability matrix **generated from test results**; evidence files | [`tests/`](tests/), [`trace/rvtm.csv`](trace/rvtm.csv), [`trace/evidence/`](trace/evidence/) |
 | **Cross-language verification** | JavaScript port of the scheduler proven **byte-identical** to Python by golden-file hashes: every grid point, both default configurations and 80 randomized cases (236 in all) | [`presentation/test/`](presentation/test/), [`tools/make_golden.py`](tools/make_golden.py) |
 | **Data visualization and front end** | 11-scene interactive web presentation with no libraries: maps, polar sky plots, Gantt charts, live what-if mode | [`presentation/`](presentation/) |
-| **Technical communication** | Honest labelling (verified against not verified), stated limits, LinkedIn summary for a general audience | this README, [`linkedin/`](linkedin/) |
+| **Technical communication** | Honest labelling (verified against not verified), stated limits, a general audience | this README, [`linkedin/`](linkedin/) |
 
 ### For technical reviewers: a 5-minute code tour
 
